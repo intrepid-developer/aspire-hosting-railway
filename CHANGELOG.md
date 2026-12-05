@@ -5,8 +5,8 @@ Versions match `Directory.Build.props`. Packages are on nuget.org (GitHub Packag
 ## 17.0.1
 
 - Retarget to Aspire.Hosting **17.0.1**. First package on the Aspire 17.0.1 line. NuGet IDs and the public Railway AppHost surface (`AddRailwayEnvironment`, `PublishAsRailway*`, `AddRailwayBucket`, `AddRailwayBucketClient`) are unchanged. GraphQL operations are unchanged.
-- Target `net11.0` with SDK **11.0.100** and runtime **11.0.0**. Aspire.Hosting 17.0.1 still ships `lib/net10.0` only; client packages (`Aspire.Npgsql`, `Aspire.StackExchange.Redis`, `Aspire.Hosting.AppHost`) also have `net11.0`. Dual-TFM (`net10.0;net11.0`) is not used: shipping net10.0 would require the net10.0 targeting pack in CI alongside 11.x, and this repo is moving to .NET 11. Consumers need .NET 11.
-- Align remaining `Microsoft.Extensions.*` package pins (`Hosting`, `Http`) to **11.0.0**. Aspire.Hosting 17.0.1's `net10.0` dependency group still lists 10.0.15; restore unifies to 11.0.0. The storage client drops explicit `Microsoft.Extensions.{Configuration,DependencyInjection,Hosting}.Abstractions` PackageReferences because SDK 11.0.100 prunes those shared-framework packages (`NU1510`).
+- Shipped packages and unit tests multi-target **`net10.0;net11.0`**. SDK **11.0.100** builds both; CI also installs the .NET 10.0.x targeting pack/runtime. Playground stays `net11.0`.
+- Per-TFM `Microsoft.Extensions.*`: **10.0.15** on `net10.0`, **11.0.0** on `net11.0` (`Directory.Packages.props` `MicrosoftExtensionsVersion` + `VersionOverride`). Storage-client abstractions PackageReferences are `net10.0` only (`NU1510` on `net11.0`).
 - CI installs Aspire CLI 17.0.1 so the playground AppHost can restore the required CLI bundle.
 - Playground API sample adds `Properties/launchSettings.json` (`http` profile) so local `aspire run` can discover an HTTP endpoint for `WithHttpHealthCheck("/health")`.
 

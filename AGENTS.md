@@ -1,6 +1,6 @@
 # Agent notes
 
-This repository is a public Aspire 17.0.1 / `net11.0` hosting integration for Railway. Humans read [README.md](README.md) and [docs/](docs/). This file is the contract for coding agents.
+This repository is a public Aspire 17.0.1 hosting integration for Railway (`net10.0` and `net11.0`). Humans read [README.md](README.md) and [docs/](docs/). This file is the contract for coding agents.
 
 ## Layout
 

@@ -7,7 +7,7 @@ Aspire 17.0.1 hosting so `aspire publish`, `aspire deploy`, and `aspire destroy`
 
 ## Status
 
-Packages are on [nuget.org](https://www.nuget.org/packages/IntrepidDeveloper.Aspire.Hosting.Railway) and [GitHub Packages](https://nuget.pkg.github.com/intrepid-developer/index.json). Pack also publishes a GitHub Release. nuget.org uses Trusted Publishing (OIDC, no stored key). Current version: **17.0.1** (from `Directory.Build.props`). MIT. Pinned to Aspire.Hosting **17.0.1** / `net11.0`. See [CHANGELOG.md](CHANGELOG.md).
+Packages are on [nuget.org](https://www.nuget.org/packages/IntrepidDeveloper.Aspire.Hosting.Railway) and [GitHub Packages](https://nuget.pkg.github.com/intrepid-developer/index.json). Pack also publishes a GitHub Release. nuget.org uses Trusted Publishing (OIDC, no stored key). Current version: **17.0.1** (from `Directory.Build.props`). MIT. Pinned to Aspire.Hosting **17.0.1** / `net10.0` and `net11.0`. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Packages
 

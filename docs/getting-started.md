@@ -1,6 +1,6 @@
 # Getting started
 
-Packages live on [nuget.org](https://www.nuget.org/packages/IntrepidDeveloper.Aspire.Hosting.Railway). Pack also publishes a GitHub Release and GitHub Packages. nuget.org uses Trusted Publishing (OIDC, no stored key). Current version is **17.0.1** (`Directory.Build.props`). Pinned Aspire.Hosting **17.0.1** / `net11.0`.
+Packages live on [nuget.org](https://www.nuget.org/packages/IntrepidDeveloper.Aspire.Hosting.Railway). Pack also publishes a GitHub Release and GitHub Packages. nuget.org uses Trusted Publishing (OIDC, no stored key). Current version is **17.0.1** (`Directory.Build.props`). Pinned Aspire.Hosting **17.0.1**. Packages target `net10.0` and `net11.0`. AppHosts can use either TFM; this repo's playground is `net11.0`.
 
 ## Restore from nuget.org
 

@@ -7,7 +7,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Aspire.Hosting" />
-    <PackageReference Include="Microsoft.Extensions.Http" />
+    <PackageReference Include="Microsoft.Extensions.Http" VersionOverride="$(MicrosoftExtensionsVersion)" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Aspire.Hosting.Railway.Tests" />

@@ -7,6 +7,12 @@
   <ItemGroup>
     <PackageReference Include="AWSSDK.S3" />
   </ItemGroup>
+  <!-- net11.0 shared framework already has these; explicit refs trip NU1510. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" VersionOverride="$(MicrosoftExtensionsVersion)" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" VersionOverride="$(MicrosoftExtensionsVersion)" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" VersionOverride="$(MicrosoftExtensionsVersion)" />
+  </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Aspire.Hosting.Railway.Tests" />
   </ItemGroup>

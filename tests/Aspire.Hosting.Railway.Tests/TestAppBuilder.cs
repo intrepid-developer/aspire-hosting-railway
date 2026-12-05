@@ -9,6 +9,12 @@ namespace Aspire.Hosting.Railway.Tests;
 
 internal static class TestAppBuilder
 {
+#if NET11_0
+    private const string TargetFramework = "net11.0";
+#else
+    private const string TargetFramework = "net10.0";
+#endif
+
     public static IDistributedApplicationBuilder CreateRun()
     {
         return DistributedApplication.CreateBuilder(new DistributedApplicationOptions
@@ -77,10 +83,10 @@ internal static class TestAppBuilder
         var projectPath = Path.Combine(directory, $"{name}.csproj");
         File.WriteAllText(
             projectPath,
-            """
+            $"""
             <Project Sdk="Microsoft.NET.Sdk">
               <PropertyGroup>
-                <TargetFramework>net11.0</TargetFramework>
+                <TargetFramework>{TargetFramework}</TargetFramework>
                 <OutputType>Exe</OutputType>
               </PropertyGroup>
             </Project>

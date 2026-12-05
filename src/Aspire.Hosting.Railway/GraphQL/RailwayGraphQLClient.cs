@@ -1,4 +1,7 @@
 using System.Net.Http.Headers;
+#if NET10_0
+using System.Net.Http.Json;
+#endif
 using System.Text.Json;
 
 namespace Aspire.Hosting.Railway;
