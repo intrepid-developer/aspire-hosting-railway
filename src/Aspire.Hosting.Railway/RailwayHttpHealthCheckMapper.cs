@@ -6,7 +6,7 @@ namespace Aspire.Hosting.Railway;
 /// Reads the HTTP path from Aspire <c>WithHttpHealthCheck</c>. That API stores
 /// the path in <see cref="HealthCheckAnnotation.Key"/> as
 /// <c>{resource}_{endpoint}_{path}_{statusCode}_check</c>; there is no separate
-/// path annotation in Aspire.Hosting 17.0.0.
+/// path annotation in Aspire.Hosting 17.0.1.
 /// </summary>
 internal static class RailwayHttpHealthCheckMapper
 {
