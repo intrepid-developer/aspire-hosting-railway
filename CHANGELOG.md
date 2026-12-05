@@ -2,6 +2,14 @@
 
 Versions match `Directory.Build.props`. Packages are on nuget.org (GitHub Packages is still published). This file starts at **0.1.0-preview.11**. Earlier previews are not listed here. AppHost mapping: [docs/publish-and-deploy.md](docs/publish-and-deploy.md). Confirmed GraphQL operations: [docs/graphql.md](docs/graphql.md).
 
+## 17.0.1
+
+- Retarget to Aspire.Hosting **17.0.1**. First package on the Aspire 17.0.1 line. NuGet IDs and the public Railway AppHost surface (`AddRailwayEnvironment`, `PublishAsRailway*`, `AddRailwayBucket`, `AddRailwayBucketClient`) are unchanged. GraphQL operations are unchanged.
+- Shipped packages and unit tests multi-target **`net10.0;net11.0`**. SDK **11.0.100** builds both; CI also installs the .NET 10.0.x targeting pack/runtime. Playground stays `net11.0`.
+- Per-TFM `Microsoft.Extensions.*`: **10.0.15** on `net10.0`, **11.0.0** on `net11.0` (`Directory.Packages.props` `MicrosoftExtensionsVersion` + `VersionOverride`). Storage-client abstractions PackageReferences are `net10.0` only (`NU1510` on `net11.0`).
+- CI installs Aspire CLI 17.0.1 so the playground AppHost can restore the required CLI bundle.
+- Playground API sample adds `Properties/launchSettings.json` (`http` profile) so local `aspire run` can discover an HTTP endpoint for `WithHttpHealthCheck("/health")`.
+
 ## 17.0.0
 
 - Retarget to Aspire.Hosting **17.0.0**. First package on the Aspire 17.0.0 line. NuGet IDs and the public Railway AppHost surface (`AddRailwayEnvironment`, `PublishAsRailway*`, `AddRailwayBucket`, `AddRailwayBucketClient`) are unchanged. GraphQL operations are unchanged.
