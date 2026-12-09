@@ -1,0 +1,38 @@
+# Dependabot for this parked Aspire 17.0.1 Railway hosting integration.
+# Aspire.* and Microsoft.Extensions.* are retargeted by hand with the package
+# Version / TFM; xunit stays on 2.x (the VSTest runner may still move).
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      nuget-minor-and-patch:
+        applies-to: version-updates
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # Stay on xunit 2.x. xunit.runner.visualstudio 4.x still runs v2 tests.
+      - dependency-name: "xunit"
+        update-types:
+          - "version-update:semver-major"
+      # Retargeted manually to match AspireVersion, which also sets Version.
+      - dependency-name: "Aspire.*"
+      # Pinned per TFM to match the .NET runtime; retargeted manually.
+      - dependency-name: "Microsoft.Extensions.*"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      github-actions:
+        applies-to: version-updates
+        patterns:
+          - "*"
