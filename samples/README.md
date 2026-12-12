@@ -30,7 +30,7 @@ Before a real [deployment](../docs/publish-and-deploy.md), configure a registry 
 
 ## Maintain the explorer
 
-The [live explorer](https://intrepid-developer.github.io/aspire-hosting-railway/) shows the planned topology of these examples. It does not connect to a Railway account. Select a resource and switch between the C# source and the generated JSON. The inspector identifies a relevant GraphQL operation for each resource. The command at the bottom copies the full publish command for that example.
+The [live explorer](https://aspire-railway.intrepid-developer.com/) shows the planned topology of these examples. It does not connect to a Railway account. Select a resource and switch between the C# source and the generated JSON. The inspector identifies a relevant GraphQL operation for each resource. The command at the bottom copies the full publish command for that example.
 
 - Run `python3 scripts/site-examples.py` after changing a sample or plan format. Review the public [snapshot](../site/examples.json) before committing. Source and literal environment values are public.
 - CI runs `python3 scripts/site-examples.py --check` to republish all four examples into a temporary directory and compare them with the snapshot.

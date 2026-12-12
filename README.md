@@ -7,7 +7,7 @@ Aspire 17.0.1 hosting so `aspire publish`, `aspire deploy`, and `aspire destroy`
 
 ## Try the examples
 
-[Run the four sample AppHosts](samples/README.md) or explore the [interactive Railway graph](https://intrepid-developer.github.io/aspire-hosting-railway/). Select a service to compare the C# declaration, the generated `railway-plan.json` and the GraphQL operation it uses. To open the explorer locally with .NET 11, Aspire CLI 17.0.1 and Python 3, run the following command and select **site** in the Aspire dashboard.
+[Run the four sample AppHosts](samples/README.md) or explore the [interactive Railway graph](https://aspire-railway.intrepid-developer.com/). Select a service to compare the C# declaration, the generated `railway-plan.json` and the GraphQL operation it uses. To open the explorer locally with .NET 11, Aspire CLI 17.0.1 and Python 3, run the following command and select **site** in the Aspire dashboard.
 
 ```sh
 aspire run --apphost samples/Website.AppHost/Website.AppHost.csproj
