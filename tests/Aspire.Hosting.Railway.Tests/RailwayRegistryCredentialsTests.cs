@@ -42,8 +42,7 @@ public class RailwayRegistryCredentialsTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var state = new MemoryDeploymentStateManager();
         var apply = GraphQLFixtures.CreateApplyService(handler);
@@ -127,8 +126,7 @@ public class RailwayRegistryCredentialsTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var builder = TestAppBuilder.CreatePublish();
         builder.Configuration["RAILWAY_TOKEN"] = GraphQLFixtures.Token;

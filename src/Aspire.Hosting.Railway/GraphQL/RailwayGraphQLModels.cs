@@ -35,9 +35,55 @@ public sealed class EnvironmentCreateInput
     public bool? Ephemeral { get; set; }
 }
 
+internal sealed class VolumeCreateInput
+{
+    [JsonPropertyName("projectId")]
+    public required string ProjectId { get; init; }
+    [JsonPropertyName("environmentId")]
+    public required string EnvironmentId { get; init; }
+    [JsonPropertyName("serviceId")]
+    public required string ServiceId { get; init; }
+    [JsonPropertyName("mountPath")]
+    public required string MountPath { get; init; }
+    [JsonPropertyName("region")]
+    public string? Region { get; init; }
+}
+
+internal sealed class DeploymentTriggerUpdateInput
+{
+    [JsonPropertyName("branch")]
+    public string? Branch { get; init; }
+    [JsonPropertyName("checkSuites")]
+    public bool? CheckSuites { get; init; }
+}
+
+internal sealed class ServiceInstanceAutoDeployUpdateInput
+{
+    [JsonPropertyName("projectId")]
+    public required string ProjectId { get; init; }
+    [JsonPropertyName("environmentId")]
+    public required string EnvironmentId { get; init; }
+    [JsonPropertyName("serviceId")]
+    public required string ServiceId { get; init; }
+    [JsonPropertyName("enabled")]
+    public required bool Enabled { get; init; }
+}
+
 /// <summary>Input for <c>serviceCreate</c>. Always include <see cref="EnvironmentId"/>.</summary>
 public sealed class ServiceCreateInput
 {
+    /// <summary>Git branch to deploy from the repository.</summary>
+    [JsonPropertyName("branch")]
+    public string? Branch { get; set; }
+
+    /// <summary>WEBSITE for Railway Websites. Omitted for ordinary services.</summary>
+    [JsonPropertyName("kind")]
+    public string? Kind { get; set; }
+
+    /// <summary>GitHub repository for a Website.</summary>
+    [JsonPropertyName("source")]
+    public ServiceSourceInput? Source { get; set; }
+
     /// <summary>Gets or sets the project id.</summary>
     [JsonPropertyName("projectId")]
     public required string ProjectId { get; set; }
@@ -54,7 +100,39 @@ public sealed class ServiceCreateInput
 /// <summary>Input for <c>serviceInstanceUpdate</c>.</summary>
 public sealed class ServiceInstanceUpdateInput
 {
-    /// <summary>Gets or sets the image source. Railway has no registry; push to GHCR or Docker Hub first.</summary>
+    /// <summary>Repository path to the Railway configuration file.</summary>
+    [JsonPropertyName("railwayConfigFile")]
+    public string? RailwayConfigFile { get; set; }
+
+    /// <summary>Repository path to the Dockerfile used for a service build.</summary>
+    [JsonPropertyName("dockerfilePath")]
+    public string? DockerfilePath { get; set; }
+
+    /// <summary>Enable or disable Railway tracing for the service.</summary>
+    [JsonPropertyName("tracingEnabled")]
+    public bool? TracingEnabled { get; set; }
+
+    /// <summary>Enable or disable Railway automatic instrumentation.</summary>
+    [JsonPropertyName("autoInstrumentationEnabled")]
+    public bool? AutoInstrumentationEnabled { get; set; }
+
+    /// <summary>Enable or disable outbound IPv6 connections.</summary>
+    [JsonPropertyName("ipv6EgressEnabled")]
+    public bool? IPv6EgressEnabled { get; set; }
+
+    /// <summary>GitHub paths that trigger builds. Leave empty to preserve Railway settings.</summary>
+    [JsonPropertyName("watchPatterns")]
+    public List<string>? WatchPatterns { get; set; }
+
+    /// <summary>Optional root directory within a GitHub repository.</summary>
+    [JsonPropertyName("rootDirectory")]
+    public string? RootDirectory { get; set; }
+
+    /// <summary>Optional build command override.</summary>
+    [JsonPropertyName("buildCommand")]
+    public string? BuildCommand { get; set; }
+
+    /// <summary>Gets or sets the container image or GitHub source.</summary>
     [JsonPropertyName("source")]
     public ServiceSourceInput? Source { get; set; }
 
@@ -214,6 +292,10 @@ public sealed class ServiceInstanceRegionConfig
 /// <summary>Image or repo source for a service instance.</summary>
 public sealed class ServiceSourceInput
 {
+    /// <summary>GitHub repository in owner/repo form.</summary>
+    [JsonPropertyName("repo")]
+    public string? Repo { get; set; }
+
     /// <summary>Gets or sets the container image reference.</summary>
     [JsonPropertyName("image")]
     public string? Image { get; set; }
@@ -449,6 +531,14 @@ public sealed class RailwayEnvironmentPatch
 /// <summary>Payload for id/name resources.</summary>
 public sealed class RailwayNamedResource
 {
+    /// <summary>Number of staged changes on an environment, when reported.</summary>
+    [JsonPropertyName("unmergedChangesCount")]
+    public int? UnmergedChangesCount { get; set; }
+
+    /// <summary>Service kind returned by project.services. Null for ordinary services.</summary>
+    [JsonPropertyName("kind")]
+    public string? Kind { get; set; }
+
     /// <summary>Gets or sets the id.</summary>
     [JsonPropertyName("id")]
     public string? Id { get; set; }
@@ -469,6 +559,10 @@ public sealed class RailwayNamedResourceEdge
 /// <summary>Relay connection of named Railway resources.</summary>
 public sealed class RailwayNamedResourceConnection
 {
+    /// <summary>Cursor information for project inventory queries.</summary>
+    [JsonPropertyName("pageInfo")]
+    public RailwayPageInfo? PageInfo { get; set; }
+
     /// <summary>Gets or sets the edges.</summary>
     [JsonPropertyName("edges")]
     public List<RailwayNamedResourceEdge>? Edges { get; set; }
@@ -500,6 +594,29 @@ public sealed class RailwayProject
     [JsonPropertyName("buckets")]
     public RailwayNamedResourceConnection? Buckets { get; set; }
 }
+
+internal sealed record FunctionRuntimeData(FunctionRuntimeInfo? FunctionRuntime);
+internal sealed record FunctionRuntimeInfo(FunctionVersion? LatestVersion);
+internal sealed record FunctionVersion(string? Image);
+internal sealed record ServiceInstanceData(InstanceSource? ServiceInstance);
+internal sealed record InstanceSource(ServiceSourceInput? Source);
+internal sealed record TriggerData(TriggerConnection? DeploymentTriggers);
+internal sealed record TriggerConnection(List<TriggerEdge>? Edges, RailwayPageInfo? PageInfo);
+internal sealed record TriggerEdge(Trigger? Node);
+internal sealed record Trigger(string? Id, string? Repository, string? Branch, bool? CheckSuites);
+internal sealed record TriggerUpdateData(Trigger? DeploymentTriggerUpdate);
+internal sealed record AutoDeployData(AutoDeployStatus? ServiceInstanceAutoDeployStatus);
+internal sealed record AutoDeployStatus(bool? Enabled, bool? CanEnable);
+internal sealed record AutoDeployUpdateData(AutoDeployResult? ServiceInstanceAutoDeployUpdate);
+internal sealed record AutoDeployResult(bool? Enabled);
+internal sealed record VolumeCreateData(RailwayNamedResource? VolumeCreate);
+internal sealed record DeploymentEventsData(EventConnection? DeploymentEvents);
+internal sealed record EventConnection(List<EventEdge>? Edges);
+internal sealed record EventEdge(DeploymentPhase? Node);
+internal sealed record DeploymentPhase(string? Step, string? CompletedAt);
+
+internal sealed record DeploymentData(DeploymentStatus? Deployment);
+internal sealed record DeploymentStatus(string? Status);
 
 /// <summary>Data wrapper for the documented <c>project(id)</c> query.</summary>
 public sealed class ProjectData
@@ -701,8 +818,12 @@ public sealed class CustomDomainCreateData
 /// <summary>Data wrapper for <c>customDomainUpdate</c>.</summary>
 public sealed class CustomDomainUpdateData
 {
-    /// <summary>Gets or sets the updated custom domain.</summary>
+    /// <summary>Gets or sets whether Railway accepted the port change.</summary>
     [JsonPropertyName("customDomainUpdate")]
+    public bool Succeeded { get; set; }
+
+    /// <summary>Retained for compatibility. Read DNS details with the customDomain query.</summary>
+    [JsonIgnore]
     public RailwayCustomDomain? CustomDomainUpdate { get; set; }
 }
 
@@ -903,11 +1024,11 @@ public sealed class RailwayVolumeInstanceEdge
     public RailwayVolumeInstance? Node { get; set; }
 }
 
-/// <summary>Confirmed <c>PageInfo</c> fields used for volume-instance paging.</summary>
+/// <summary>Confirmed <c>PageInfo</c> fields used for project and volume-instance paging.</summary>
 public sealed class RailwayPageInfo
 {
     /// <summary>Gets or sets whether another page exists.</summary>
-    [JsonPropertyName("hasNextPage")]
+    [JsonRequired, JsonPropertyName("hasNextPage")]
     public bool HasNextPage { get; set; }
 
     /// <summary>Gets or sets the cursor to pass as <c>after</c>.</summary>
@@ -922,6 +1043,14 @@ public sealed class RailwayPageInfo
 /// </summary>
 public sealed class RailwayVolumeInstance
 {
+    /// <summary>Compute region of the attached volume.</summary>
+    [JsonPropertyName("region")]
+    public string? Region { get; set; }
+
+    /// <summary>Whether the attached volume is scheduled for deletion.</summary>
+    [JsonPropertyName("isPendingDeletion")]
+    public bool? IsPendingDeletion { get; set; }
+
     /// <summary>Gets or sets the volume instance id.</summary>
     [JsonPropertyName("id")]
     public string? Id { get; set; }

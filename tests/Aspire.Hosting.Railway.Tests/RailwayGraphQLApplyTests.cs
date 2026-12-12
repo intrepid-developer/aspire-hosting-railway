@@ -19,8 +19,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var state = new MemoryDeploymentStateManager();
         var reporter = new RecordingReportingStep();
@@ -55,8 +54,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         await GraphQLFixtures.CreateApplyService(handler).ApplyAsync(
             GraphQLFixtures.CreatePlan(),
@@ -86,8 +84,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var apply = GraphQLFixtures.CreateApplyService(handler);
         var result = await apply.ApplyAsync(
@@ -123,8 +120,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var apply = GraphQLFixtures.CreateApplyService(handler);
         var result = await apply.ApplyAsync(
@@ -165,8 +161,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(stagingHandler);
         stagingHandler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         stagingHandler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        stagingHandler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        stagingHandler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(stagingHandler);
 
         var staging = GraphQLFixtures.CreateApplyService(stagingHandler);
         var result = await staging.ApplyAsync(
@@ -221,8 +216,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(retryHandler);
         retryHandler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         retryHandler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        retryHandler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        retryHandler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(retryHandler);
 
         var retry = GraphQLFixtures.CreateApplyService(retryHandler);
         var result = await retry.ApplyAsync(
@@ -264,7 +258,6 @@ public class RailwayGraphQLApplyTests
         var handler = new ScriptedGraphQLHandler();
         handler.Enqueue("projectCreate", GraphQLFixtures.ProjectCreate);
         handler.Enqueue("environmentCreate", GraphQLFixtures.EnvironmentCreateEmpty);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
 
         var apply = GraphQLFixtures.CreateApplyService(handler);
         var result = await apply.ApplyAsync(
@@ -304,8 +297,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var state = new MemoryDeploymentStateManager();
         var apply = GraphQLFixtures.CreateApplyService(handler);
@@ -351,8 +343,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var apply = GraphQLFixtures.CreateApplyService(handler);
         var result = await apply.ApplyAsync(
@@ -390,7 +381,6 @@ public class RailwayGraphQLApplyTests
         handler.Enqueue("projectCreate", GraphQLFixtures.ProjectCreate);
         GraphQLFixtures.EnqueueBucketCreateAndProvision(handler);
         handler.Enqueue("bucketS3Credentials", GraphQLFixtures.BucketCredentials);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
 
         var apply = GraphQLFixtures.CreateApplyService(handler);
         var result = await apply.ApplyAsync(
@@ -406,7 +396,7 @@ public class RailwayGraphQLApplyTests
         Assert.Equal(0, handler.Count("variableCollectionUpsert"));
         Assert.Equal(1, handler.Count("environmentStageChanges"));
         Assert.Equal(1, handler.Count("environmentPatchCommit"));
-        Assert.Equal(1, handler.Count("environmentPatchCommitStaged"));
+        Assert.Equal(0, handler.Count("environmentPatchCommitStaged"));
         Assert.Equal(
             new[]
             {
@@ -414,8 +404,7 @@ public class RailwayGraphQLApplyTests
                 "bucketCreate",
                 "environmentStageChanges",
                 "environmentPatchCommit",
-                "bucketS3Credentials",
-                "environmentPatchCommitStaged"
+                "bucketS3Credentials"
             },
             handler.Operations);
         AssertBucketInstancePatch(handler);
@@ -432,7 +421,6 @@ public class RailwayGraphQLApplyTests
         handler.Enqueue("projectCreate", GraphQLFixtures.ProjectCreate);
         handler.Enqueue("bucketCreate", GraphQLFixtures.BucketCreate);
         handler.Enqueue("bucketS3Credentials", GraphQLFixtures.BucketCredentials);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
 
         var apply = GraphQLFixtures.CreateApplyService(handler);
         var exception = await Assert.ThrowsAsync<InvalidOperationException>(() => apply.ApplyAsync(
@@ -458,8 +446,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var apply = GraphQLFixtures.CreateApplyService(handler);
         var result = await apply.ApplyAsync(
@@ -480,15 +467,16 @@ public class RailwayGraphQLApplyTests
         Assert.DoesNotContain(GraphQLFixtures.UploadsServiceId, credentialsBody, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public async Task Apply_BucketCreate_RetriesCredentialsUntilInstanceExists()
+    [Theory]
+    [InlineData("BucketInstance not found")]
+    [InlineData("BucketInstanceCredential not found")]
+    public async Task Apply_BucketCreate_RetriesCredentialsUntilInstanceExists(string pendingError)
     {
         var handler = new ScriptedGraphQLHandler();
         handler.Enqueue("projectCreate", GraphQLFixtures.ProjectCreate);
         GraphQLFixtures.EnqueueBucketCreateAndProvision(handler);
-        handler.Enqueue("bucketS3Credentials", GraphQLFixtures.GraphQLError("BucketInstance not found"));
+        handler.Enqueue("bucketS3Credentials", GraphQLFixtures.GraphQLError(pendingError));
         handler.Enqueue("bucketS3Credentials", GraphQLFixtures.BucketCredentials);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
 
         var apply = GraphQLFixtures.CreateApplyService(handler);
         var result = await apply.ApplyAsync(
@@ -516,8 +504,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var apply = GraphQLFixtures.CreateApplyService(handler);
         var result = await apply.ApplyAsync(
@@ -544,7 +531,6 @@ public class RailwayGraphQLApplyTests
         handler.Enqueue("projectCreate", GraphQLFixtures.ProjectCreate);
         GraphQLFixtures.EnqueueBucketCreateAndProvision(handler);
         handler.Enqueue("bucketS3Credentials", GraphQLFixtures.BucketCredentials);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
 
         var state = new MemoryDeploymentStateManager();
         var apply = GraphQLFixtures.CreateApplyService(handler);
@@ -592,7 +578,6 @@ public class RailwayGraphQLApplyTests
         handler.Enqueue("projectCreate", GraphQLFixtures.ProjectCreate);
         GraphQLFixtures.EnqueueBucketCreateAndProvision(handler);
         handler.Enqueue("bucketS3Credentials", GraphQLFixtures.BucketCredentials);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
 
         var reporting = new RecordingReportingStep();
         var apply = GraphQLFixtures.CreateApplyService(handler);
@@ -620,7 +605,6 @@ public class RailwayGraphQLApplyTests
         handler.Enqueue("projectCreate", GraphQLFixtures.ProjectCreate);
         GraphQLFixtures.EnqueueBucketCreateAndProvision(handler);
         handler.Enqueue("bucketS3Credentials", GraphQLFixtures.LegacyBucketCredentials);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
 
         var reporting = new RecordingReportingStep();
         var apply = GraphQLFixtures.CreateApplyService(handler);
@@ -647,7 +631,6 @@ public class RailwayGraphQLApplyTests
         handler.Enqueue(
             "bucketS3Credentials",
             GraphQLFixtures.BucketS3CredentialsJson(urlStyle: "path"));
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
 
         var apply = GraphQLFixtures.CreateApplyService(handler);
         var result = await apply.ApplyAsync(
@@ -672,12 +655,11 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
         handler.Enqueue("serviceCreate", """{"data":{"serviceCreate":{"id":"svc_marketing_placeholder","name":"marketing"}}}""");
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var plan = GraphQLFixtures.CreatePlan(includeBucket: true);
         plan.Services.Add(new RailwayPlanService
@@ -734,8 +716,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var apply = GraphQLFixtures.CreateApplyService(handler);
         var result = await apply.ApplyAsync(
@@ -775,8 +756,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var plan = GraphQLFixtures.CreatePlan();
         plan.Services[0].Environment["ConnectionStrings__chat"] = "xai-api-key";
@@ -830,8 +810,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(firstHandler);
         firstHandler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         firstHandler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        firstHandler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        firstHandler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(firstHandler);
 
         var state = new MemoryDeploymentStateManager();
         var first = GraphQLFixtures.CreateApplyService(firstHandler);
@@ -846,8 +825,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(secondHandler);
         secondHandler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         secondHandler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        secondHandler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        secondHandler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(secondHandler);
 
         var second = GraphQLFixtures.CreateApplyService(secondHandler);
         var result = await second.ApplyAsync(
@@ -908,8 +886,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var builder = TestAppBuilder.CreatePublish();
         builder.Configuration["RAILWAY_TOKEN"] = GraphQLFixtures.Token;
@@ -966,8 +943,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var builder = TestAppBuilder.CreatePublish();
         builder.Configuration["RAILWAY_TOKEN"] = GraphQLFixtures.Token;
@@ -1005,8 +981,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var apply = GraphQLFixtures.CreateApplyService(handler);
         await apply.ApplyAsync(
@@ -1039,8 +1014,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var plan = GraphQLFixtures.CreatePlan();
         plan.Services[0].Region = "europe-west4-drams3a";
@@ -1075,8 +1049,7 @@ public class RailwayGraphQLApplyTests
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("serviceInstanceLimitsUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var plan = GraphQLFixtures.CreatePlan();
         plan.Services[0].Cpu = 1;
@@ -1118,8 +1091,7 @@ public class RailwayGraphQLApplyTests
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("serviceInstanceLimitsUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var plan = GraphQLFixtures.CreatePlan();
         plan.Services[0].Cpu = 0.5;
@@ -1145,8 +1117,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var apply = GraphQLFixtures.CreateApplyService(handler);
         await apply.ApplyAsync(
@@ -1225,8 +1196,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var plan = GraphQLFixtures.CreatePlan();
         plan.Services[0].Replicas = 2;
@@ -1254,8 +1224,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var plan = GraphQLFixtures.CreatePlan();
         plan.Services[0].Replicas = 2;
@@ -1404,8 +1373,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var plan = GraphQLFixtures.CreatePlan(includePostgres: true, includeRedis: true, includeBucket: true);
         plan.Services[0].Replicas = 2;
@@ -1455,8 +1423,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var builder = TestAppBuilder.CreatePublish();
         builder.Configuration["RAILWAY_TOKEN"] = GraphQLFixtures.Token;
@@ -1492,8 +1459,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var builder = TestAppBuilder.CreatePublish();
         builder.Configuration["RAILWAY_TOKEN"] = GraphQLFixtures.Token;
@@ -1537,8 +1503,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var builder = TestAppBuilder.CreatePublish();
         builder.Configuration["RAILWAY_TOKEN"] = GraphQLFixtures.Token;
@@ -1590,8 +1555,7 @@ public class RailwayGraphQLApplyTests
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("serviceInstanceLimitsUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var builder = TestAppBuilder.CreatePublish();
         builder.Configuration["RAILWAY_TOKEN"] = GraphQLFixtures.Token;
@@ -1636,8 +1600,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var plan = GraphQLFixtures.CreatePlan();
         plan.Services[0].HealthcheckPath = "/health";
@@ -1667,8 +1630,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var plan = GraphQLFixtures.CreatePlan();
         plan.Services[0].HealthcheckPath = "/health";
@@ -1748,8 +1710,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var plan = GraphQLFixtures.CreatePlan(includePostgres: true, includeRedis: true, includeBucket: true);
         plan.Services[0].HealthcheckPath = "/health";
@@ -1787,8 +1748,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var builder = TestAppBuilder.CreatePublish();
         builder.Configuration["RAILWAY_TOKEN"] = GraphQLFixtures.Token;
@@ -1827,8 +1787,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var builder = TestAppBuilder.CreatePublish();
         builder.Configuration["RAILWAY_TOKEN"] = GraphQLFixtures.Token;
@@ -1871,8 +1830,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var plan = GraphQLFixtures.CreatePlan();
         plan.Services[0].RestartPolicyType = "ALWAYS";
@@ -1902,8 +1860,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var plan = GraphQLFixtures.CreatePlan();
         plan.Services[0].RestartPolicyType = "ON_FAILURE";
@@ -1932,8 +1889,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var plan = GraphQLFixtures.CreatePlan();
         plan.Services[0].HealthcheckPath = "/health";
@@ -2016,8 +1972,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var plan = GraphQLFixtures.CreatePlan(includePostgres: true, includeRedis: true, includeBucket: true);
         plan.Services[0].RestartPolicyType = "ON_FAILURE";
@@ -2055,8 +2010,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var builder = TestAppBuilder.CreatePublish();
         builder.Configuration["RAILWAY_TOKEN"] = GraphQLFixtures.Token;
@@ -2103,8 +2057,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var plan = GraphQLFixtures.CreatePlan();
         plan.Services[0].StartCommand = "./api";
@@ -2134,8 +2087,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var plan = GraphQLFixtures.CreatePlan();
         plan.Services[0].PreDeployCommand = ["dotnet MyApp.dll --migrate"];
@@ -2163,8 +2115,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var plan = GraphQLFixtures.CreatePlan();
         plan.Services[0].PreDeployCommand = [];
@@ -2192,8 +2143,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var plan = GraphQLFixtures.CreatePlan();
         plan.Services[0].HealthcheckPath = "/health";
@@ -2308,8 +2258,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var plan = GraphQLFixtures.CreatePlan(includePostgres: true, includeRedis: true, includeBucket: true);
         plan.Services[0].StartCommand = "./api";
@@ -2347,8 +2296,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var builder = TestAppBuilder.CreatePublish();
         builder.Configuration["RAILWAY_TOKEN"] = GraphQLFixtures.Token;
@@ -2396,8 +2344,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var plan = GraphQLFixtures.CreatePlan();
         plan.Services[0].OverlapSeconds = 60;
@@ -2430,8 +2377,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var plan = GraphQLFixtures.CreatePlan();
         plan.Services[0].DrainingSeconds = 10;
@@ -2460,8 +2406,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var plan = GraphQLFixtures.CreatePlan();
         plan.Services[0].OverlapSeconds = 0;
@@ -2565,8 +2510,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var plan = GraphQLFixtures.CreatePlan(includePostgres: true, includeRedis: true, includeBucket: true);
         plan.Services[0].OverlapSeconds = 60;
@@ -2604,8 +2548,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var builder = TestAppBuilder.CreatePublish();
         builder.Configuration["RAILWAY_TOKEN"] = GraphQLFixtures.Token;
@@ -2659,8 +2602,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var plan = GraphQLFixtures.CreatePlan();
         plan.Services[0].CronSchedule = "0 3 * * *";
@@ -2808,8 +2750,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var plan = GraphQLFixtures.CreatePlan(includePostgres: true, includeRedis: true, includeBucket: true);
         plan.Services[0].CronSchedule = "0 3 * * *";
@@ -2844,8 +2785,7 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var builder = TestAppBuilder.CreatePublish();
         builder.Configuration["RAILWAY_TOKEN"] = GraphQLFixtures.Token;
@@ -2923,11 +2863,10 @@ public class RailwayGraphQLApplyTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
     }
 
-    private static PipelineStepContext CreatePipelineContext(DistributedApplicationModel model, IServiceProvider services)
+    internal static PipelineStepContext CreatePipelineContext(DistributedApplicationModel model, IServiceProvider services)
     {
         var pipeline = new PipelineContext(
             model,

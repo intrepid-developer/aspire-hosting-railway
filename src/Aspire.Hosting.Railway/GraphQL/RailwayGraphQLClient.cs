@@ -63,7 +63,7 @@ public sealed class RailwayGraphQLClient
         using var response = await _httpClient.SendAsync(message, cancellationToken).ConfigureAwait(false);
         if (!response.IsSuccessStatusCode)
         {
-            var errorBody = response.Content is null
+            var errorBody = CanEchoSensitiveInput(request.OperationName) || response.Content is null
                 ? null
                 : await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
             throw new HttpRequestException(
@@ -92,6 +92,24 @@ public sealed class RailwayGraphQLClient
 
         if (response.Errors is { Count: > 0 })
         {
+            if (operationName == "serviceInstanceUpdate" && response.Errors is
+                [{ Message: "Auto-instrumentation is not available in this project." }])
+            {
+                throw new InvalidOperationException(
+                    "Railway auto-instrumentation is unavailable in this project. Omit AutoInstrumentationEnabled or enable the feature in Railway.");
+            }
+
+            if (operationName == "functionRuntime" && response.Errors is [{ Message: "Not Authorized" }])
+            {
+                throw new InvalidOperationException(
+                    "Railway denied Function runtime discovery. Set FunctionRuntimeVersion to a published Bun version.");
+            }
+
+            if (CanEchoSensitiveInput(operationName))
+            {
+                throw new InvalidOperationException($"Railway GraphQL {operationName} failed. Details omitted to protect deployment data.");
+            }
+
             var messages = string.Join("; ", response.Errors.Select(error => error.Message).Where(static message => !string.IsNullOrWhiteSpace(message)));
             throw new InvalidOperationException(
                 string.IsNullOrWhiteSpace(messages)
@@ -99,11 +117,39 @@ public sealed class RailwayGraphQLClient
                     : $"Railway GraphQL {operationName} failed: {messages}");
         }
 
+        if (response.Data is JsonElement data)
+        {
+            if (data.ValueKind != JsonValueKind.Object || !data.TryGetProperty(operationName, out var value))
+            {
+                throw new InvalidOperationException($"Railway GraphQL {operationName} returned no result.");
+            }
+
+            var success = operationName switch
+            {
+                "serviceInstanceDeployV2" or "environmentPatchCommit" or "environmentPatchCommitStaged" =>
+                    value.ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(value.GetString()),
+                "serviceInstanceUpdate" or "serviceInstanceLimitsUpdate" or "variableCollectionUpsert" or
+                "volumeInstanceBackupScheduleUpdate" or "serviceDelete" or "environmentDelete" or
+                "serviceDomainDelete" or "customDomainDelete" => value.ValueKind == JsonValueKind.True,
+                _ => value.ValueKind != JsonValueKind.Null
+            };
+            if (!success)
+            {
+                throw new InvalidOperationException($"Railway GraphQL {operationName} returned no successful result.");
+            }
+        }
+
         if (response.Data is null)
         {
             throw new InvalidOperationException($"Railway GraphQL {operationName} returned no data.");
         }
     }
+
+    // Validation failures can include the entire input, including Function
+    // source, registry credentials, template parameters and variable values.
+    private static bool CanEchoSensitiveInput(string? operationName) => operationName is
+        null or "variableCollectionUpsert" or "environmentStageChanges" or "environmentPatchCommit" or
+        "templateDeployV2" or "workflowStatus" or "bucketS3Credentials" or "serviceInstanceUpdate";
 
     /// <summary>
     /// Builds an HTTP failure message that includes Railway's GraphQL error text when present.
@@ -141,11 +187,10 @@ public sealed class RailwayGraphQLClient
         }
         catch (JsonException)
         {
-            // Fall through and return a trimmed copy of the raw body.
+            // Never forward a raw proxy or server response to deployment logs.
         }
 
-        var trimmed = body.Trim();
-        return trimmed.Length <= 1024 ? trimmed : trimmed[..1024];
+        return null;
     }
 
     /// <summary>Returns whether <paramref name="serializedConfig"/> is a fetched, non-empty template document.</summary>
@@ -159,19 +204,112 @@ public sealed class RailwayGraphQLClient
         };
 
     /// <summary>Sends the documented <c>project(id)</c> query (services, environments, and buckets).</summary>
-    public Task<RailwayGraphQLResponse<ProjectData>> ProjectAsync(
+    public async Task<RailwayGraphQLResponse<ProjectData>> ProjectAsync(
         string id,
         string token,
-        CancellationToken cancellationToken = default) =>
-        SendAsync<ProjectData>(
-            new RailwayGraphQLRequest
+        CancellationToken cancellationToken = default)
+    {
+        // Each connection advances independently. Do not re-fetch completed
+        // connections or let a partial inventory drive adoption or destroy.
+        var services = new InventoryPages();
+        var environments = new InventoryPages();
+        var buckets = new InventoryPages();
+        RailwayGraphQLResponse<ProjectData>? first = null;
+        do
+        {
+            var page = await SendAsync<ProjectData>(
+                new RailwayGraphQLRequest
+                {
+                    Query = RailwayGraphQLOperations.Project,
+                    OperationName = "project",
+                    Variables = new
+                    {
+                        id,
+                        services = services.Pending,
+                        environments = environments.Pending,
+                        buckets = buckets.Pending,
+                        servicesAfter = services.Cursor,
+                        environmentsAfter = environments.Cursor,
+                        bucketsAfter = buckets.Cursor
+                    }
+                }, token, cancellationToken).ConfigureAwait(false);
+            if (page.Errors is { Count: > 0 })
             {
-                Query = RailwayGraphQLOperations.Project,
-                OperationName = "project",
-                Variables = new { id }
-            },
-            token,
-            cancellationToken);
+                return page;
+            }
+
+            var project = page.Data?.Project ?? throw new InvalidOperationException("project(id) returned no project.");
+            first ??= page;
+            services.Append(project.Services);
+            environments.Append(project.Environments);
+            buckets.Append(project.Buckets);
+        }
+        while (services.Pending || environments.Pending || buckets.Pending);
+
+        return first;
+    }
+
+    private sealed class InventoryPages
+    {
+        private readonly HashSet<string> _seen = new(StringComparer.Ordinal);
+        private RailwayNamedResourceConnection? _all;
+        public bool Pending { get; private set; } = true;
+        public string? Cursor { get; private set; }
+
+        public void Append(RailwayNamedResourceConnection? page)
+        {
+            if (!Pending)
+            {
+                return;
+            }
+
+            if (page?.Edges is null || page.PageInfo is null ||
+                page.Edges.Any(edge => string.IsNullOrWhiteSpace(edge?.Node?.Id) || string.IsNullOrWhiteSpace(edge.Node.Name)))
+            {
+                throw new InvalidOperationException("Railway returned an incomplete project inventory.");
+            }
+
+            if (_all is null)
+            {
+                _all = page;
+            }
+            else
+            {
+                _all.Edges!.AddRange(page.Edges);
+                _all.PageInfo = page.PageInfo;
+            }
+
+            Pending = page.PageInfo.HasNextPage;
+            Cursor = Pending ? page.PageInfo.EndCursor : null;
+            if (Pending && (string.IsNullOrWhiteSpace(Cursor) || !_seen.Add(Cursor)))
+            {
+                throw new InvalidOperationException("Railway returned a missing or repeated project cursor.");
+            }
+        }
+    }
+
+    internal async Task<T> ExecuteAsync<T>(
+        string operation, string document, object variables, string token, CancellationToken cancellationToken)
+        where T : class
+    {
+        var response = await SendAsync<T>(new RailwayGraphQLRequest
+        {
+            Query = document,
+            OperationName = operation,
+            Variables = variables
+        }, token, cancellationToken).ConfigureAwait(false);
+        ThrowIfFailed(response, operation);
+        return response.Data!;
+    }
+
+    internal Task<RailwayGraphQLResponse<DeploymentData>> DeploymentAsync(
+        string id, string token, CancellationToken cancellationToken) =>
+        SendAsync<DeploymentData>(new RailwayGraphQLRequest
+        {
+            Query = RailwayGraphQLOperations.Deployment,
+            OperationName = "deployment",
+            Variables = new { id }
+        }, token, cancellationToken);
 
     /// <summary>Sends <c>projectCreate</c>.</summary>
     public Task<RailwayGraphQLResponse<ProjectCreateData>> ProjectCreateAsync(

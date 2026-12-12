@@ -2,6 +2,8 @@
 
 This integration uses Aspire 17.0.1 compute-environment + pipeline hooks (`IComputeEnvironmentResource`, `PipelineStepAnnotation`, `WellKnownPipelineSteps`). It does **not** use the obsolete `IDistributedApplicationPublisher` / `DeployingCallbackAnnotation` model.
 
+See [service sources and volumes](service-sources.md) for GitHub builds, Functions and persistent storage. For GitHub-backed Website builds and the two new database publishers, see [Railway Websites, MySQL and MongoDB](websites-and-databases.md).
+
 ## Pipeline steps
 
 Per Railway environment resource named `{name}`:
@@ -23,7 +25,7 @@ A `validate-railway` step (registered once) fails publish-mode apps that call `P
 | Secrets | Stay out of the plan only when modeled as Aspire parameters (`AddParameter(secret: true)`). `WithEnvironment("API_KEY", value)` literals are written as-is | Token and resolved parameter values in memory only |
 | Output | `railway-plan.json`, `.env.example` | Created or adopted Railway ids |
 
-The plan is not unconditionally secret-safe. `WithEnvironment("API_KEY", value)` literals land in `railway-plan.json`. Use `AddParameter(secret: true)` for secrets (stored as names). Railway `${{service.VAR}}` expressions, the deploy token, and bucket credentials stay out. An empty optional captured parameter is omitted; a missing required parameter still fails.
+The plan is not unconditionally secret-safe. `WithEnvironment("API_KEY", value)` literals land in `railway-plan.json`. Use `AddParameter(secret: true)` for secrets (stored as names). The plan preserves Railway `${{service.VAR}}` expressions. The deploy token and bucket credentials stay out. An empty optional captured parameter is omitted; a missing required parameter still fails.
 
 `WithReference` on official Railway databases emits secret-safe Railway expressions onto services that actually referenced the database — never the local Docker connection string. The format follows the consumer (the same split local `AddPostgres` / `AddRedis` already use):
 
@@ -36,7 +38,7 @@ Non-Railway connection strings are captured as secret parameter **names** in the
 
 Host addresses are host-only: `{service}.railway.internal` (lowercase). Endpoints and secrets are never concatenated into strings before Aspire resolves them.
 
-Official DBs are created via `template(code: "postgres"|"redis")` then `templateDeployV2` with the fetched `templateId` and `serializedConfig` (never empty, never invented template UUIDs). Apply polls `workflowStatus` and fails if `workflowId` is missing. `TemplateDeployV2Input` has no confirmed region field. After the first-time template create, a requested `RailwayRegion` is applied with at most one `serviceInstanceUpdate` (`region` + `numReplicas` 1). Volume-backed services cannot use replicas / `multiRegionConfig`. Volume backup schedules use `volumeInstanceBackupScheduleUpdate` only — they do not send a second region update. Subsequent applies do not re-send region as its own update just to be safe. Re-include region only when already sending a `serviceInstanceUpdate` so omitting it cannot reset the service to US West.
+Official DBs are created via `template` with code `postgres`, `redis`, `mysql` or `mongo` then `templateDeployV2` with the fetched `templateId` and `serializedConfig` (never empty, never invented template UUIDs). Apply polls `workflowStatus` and fails if `workflowId` is missing. `TemplateDeployV2Input` has no confirmed region field. After the first-time template create, a requested `RailwayRegion` is applied with at most one `serviceInstanceUpdate` (`region` + `numReplicas` 1). Volume-backed services cannot use replicas / `multiRegionConfig`. Volume backup schedules use `volumeInstanceBackupScheduleUpdate` only — they do not send a second region update. Subsequent applies do not re-send region as its own update just to be safe. Re-include region only when already sending a `serviceInstanceUpdate` so omitting it cannot reset the service to US West.
 
 ## Adopt existing
 
@@ -76,7 +78,7 @@ What is deleted (confirmed mutations only, in this order):
 
 1. Railway-provided and custom domains **this integration created**
 2. App services we created (`serviceDelete`, always with `environmentId` when known)
-3. Official Postgres / Redis template services we created
+3. Database template services we created
 4. The Railway environment **only if we created it** (`environmentCreate` — typically `staging`)
 
 What is skipped, with a printed reason:
@@ -116,7 +118,7 @@ Pass the GHCR namespace as the third argument (`<owner>/<repository>`). The two-
 
 Private GHCR (and similar) images need those `WithUsername` / `WithPassword` parameter refs. Railway [private registries](https://docs.railway.com/builds/private-registries) require a **Pro plan**. CI can bind `GITHUB_TOKEN` to the password parameter. Deploy resolves the values in memory and stages `EnvironmentConfig.services.{serviceId}.deploy.registryCredentials` (`username` + `password` only). They never land in `railway-plan.json` or deployment state. If the image host is private and no credentials resolve, deploy fails instead of pushing an unpullable `source.image`.
 
-If the registry is missing, deploy throws and tells you to add GHCR or Docker Hub. This integration does not shell out to `railway up`. Railpack has no .NET support; use an image or a Dockerfile.
+If an image service has no registry, deploy throws and tells you to add GHCR or Docker Hub. This integration does not shell out to `railway up`. For .NET image services, supply a container build.
 
 Resolution order (`RailwayEnvironmentResource.ResolveDeployImageAsync`):
 
@@ -127,6 +129,21 @@ Resolution order (`RailwayEnvironmentResource.ResolveDeployImageAsync`):
 `resolveContainerRegistry` uses `WithContainerRegistry` when present, otherwise the single `IContainerRegistry` in the model.
 
 Compute apply is one canvas deployment per service: `serviceInstanceUpdate` writes `source.image` and settings (Boolean; not a deploy), then `serviceInstanceDeployV2` once. Registry credentials stay an `EnvironmentConfig` patch, not a deploy. Do not drop `DeployV2` — Update does not start a Railway deployment.
+
+## Deployment outcomes
+
+When applying to an existing project, the client follows independent page cursors for services, environments and buckets. Destroy uses the same inventory so a second environment on a later page still protects shared services. If Railway reports staged changes in the target environment, review and deploy or discard them in Railway before retrying. Apply commits the explicit bucket and registry patches only. Avoid concurrent edits during deployment because the initial check cannot lock the environment.
+
+After submitting image, GitHub, Function and Website deployments, apply polls each returned id with [`deployment`](graphql.md). The default interval is five seconds with a shared 15-minute timeout. This check runs inside the existing Aspire deploy step. Publishing a plan remains offline.
+
+| Railway status | Aspire result |
+| --- | --- |
+| `QUEUED`, `INITIALIZING`, `BUILDING`, `DEPLOYING`, `WAITING` | Keep waiting and report progress. |
+| `SUCCESS`, `SLEEPING` | Accept the deployment. |
+| `NEEDS_APPROVAL` | Stop for review in Railway. |
+| Failed, crashed, removed, skipped, missing or unknown status | Fail the step with the service name and deployment id. |
+
+On failed or crashed deployments, apply also tries to report unfinished deployment steps without fetching log lines. Inspect the Railway build and deployment logs before retrying. Timeout or cancellation ends polling. It does not roll back a submitted deployment. Use a health check to verify application readiness. Database template workflows continue to use `workflowStatus`.
 
 ## Compute settings
 
@@ -211,7 +228,7 @@ Gotchas:
 - Overlap/drain is in-deploy cutover, not `aspire destroy`. See [deployment teardown](https://docs.railway.com/guides/deployment-teardown).
 - Cron: five-field UTC, 5-minute floor, service must exit. No replicas greater than 1 or `Serverless`. See [cron jobs](https://docs.railway.com/cron-jobs).
 - Custom domains need `WithExternalHttpEndpoints()`. Deploy prints DNS + TXT. Missing TXT is 404 even if CNAME resolves. This integration does not talk to your DNS provider. The Railway-generated `*.up.railway.app` hostname is created once; leftover extras from earlier previews can be deleted in the Railway dashboard (Networking). See [working with domains](https://docs.railway.com/networking/domains/working-with-domains).
-- Postgres / Redis / buckets do not get service knobs except official compute `Region` on the template settings callback (see below). Replicas cannot be used with [volumes](https://docs.railway.com/volumes/reference).
+- Managed databases and buckets do not get service knobs except official compute `Region` on the template settings callback (see below). Replicas cannot be used with [volumes](https://docs.railway.com/volumes/reference).
 
 ## Managed regions
 

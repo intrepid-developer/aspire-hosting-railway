@@ -37,3 +37,9 @@ jobs:
 
       - name: Test
         run: dotnet test IntrepidDeveloper.Aspire.Hosting.Railway.slnx --no-build --configuration Release --verbosity normal
+
+      - name: Verify AppHost examples and published Railway plans
+        run: python3 scripts/site-examples.py --check
+
+      - name: Check explorer JavaScript
+        run: node --input-type=module --check < site/app.js

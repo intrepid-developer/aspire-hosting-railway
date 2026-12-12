@@ -11,39 +11,98 @@ public static class RailwayGraphQLOperations
     /// Lists a project's services, environments, and buckets. Documented in
     /// Railway's GraphQL overview as <c>project(id)</c>; this is the same
     /// confirmed query, with the schema field <c>buckets</c> selected the same
-    /// way as <c>services</c> (Relay connection of <c>id</c> + <c>name</c>).
+    /// way as <c>services</c> (which also selects <c>kind</c> for Website adoption).
     /// Apply adopts existing services and buckets by name. This is not a new
     /// operation name.
     /// </summary>
     public const string Project = """
-        query project($id: String!) {
+        query project($id: String!, $servicesAfter: String, $environmentsAfter: String, $bucketsAfter: String,
+                      $services: Boolean!, $environments: Boolean!, $buckets: Boolean!) {
           project(id: $id) {
             name
-            services {
-              edges {
-                node {
-                  id
-                  name
-                }
-              }
+            services(first: 100, after: $servicesAfter) @include(if: $services) {
+              edges { node { id name kind } }
+              pageInfo { hasNextPage endCursor }
             }
-            environments {
-              edges {
-                node {
-                  id
-                  name
-                }
-              }
+            environments(first: 100, after: $environmentsAfter) @include(if: $environments) {
+              edges { node { id name unmergedChangesCount } }
+              pageInfo { hasNextPage endCursor }
             }
-            buckets {
-              edges {
-                node {
-                  id
-                  name
-                }
-              }
+            buckets(first: 100, after: $bucketsAfter) @include(if: $buckets) {
+              edges { node { id name } }
+              pageInfo { hasNextPage endCursor }
             }
           }
+        }
+        """;
+
+    /// <summary>Discover Railway's current Bun runtime without embedding a registry tag.</summary>
+    public const string FunctionRuntime = """
+        query functionRuntime {
+          functionRuntime(name: bun) { latestVersion { image } }
+        }
+        """;
+
+    /// <summary>Verify the current service source before adopting a source-backed workload.</summary>
+    public const string ServiceInstance = """
+        query serviceInstance($environmentId: String!, $serviceId: String!) {
+          serviceInstance(environmentId: $environmentId, serviceId: $serviceId) {
+            source { repo image }
+          }
+        }
+        """;
+
+    /// <summary>Look up the service's deployment trigger in the target environment.</summary>
+    public const string DeploymentTriggers = """
+        query deploymentTriggers($projectId: String!, $environmentId: String!, $serviceId: String!) {
+          deploymentTriggers(projectId: $projectId, environmentId: $environmentId, serviceId: $serviceId, first: 2) {
+            edges { node { id repository branch checkSuites } }
+            pageInfo { hasNextPage }
+          }
+        }
+        """;
+
+    /// <summary>Update only explicitly managed properties of the matching trigger.</summary>
+    public const string DeploymentTriggerUpdate = """
+        mutation deploymentTriggerUpdate($id: String!, $input: DeploymentTriggerUpdateInput!) {
+          deploymentTriggerUpdate(id: $id, input: $input) { id repository branch checkSuites }
+        }
+        """;
+
+    /// <summary>Read whether automatic deployment is enabled and available.</summary>
+    public const string ServiceInstanceAutoDeployStatus = """
+        query serviceInstanceAutoDeployStatus($projectId: String!, $environmentId: String!, $serviceId: String!) {
+          serviceInstanceAutoDeployStatus(projectId: $projectId, environmentId: $environmentId, serviceId: $serviceId) {
+            enabled canEnable
+          }
+        }
+        """;
+
+    /// <summary>Set automatic deployment for a service in one environment.</summary>
+    public const string ServiceInstanceAutoDeployUpdate = """
+        mutation serviceInstanceAutoDeployUpdate($input: ServiceInstanceAutoDeployUpdateInput!) {
+          serviceInstanceAutoDeployUpdate(input: $input) { enabled }
+        }
+        """;
+
+    /// <summary>Create and mount a volume on one service in the target environment.</summary>
+    public const string VolumeCreate = """
+        mutation volumeCreate($input: VolumeCreateInput!) {
+          volumeCreate(input: $input) { id }
+        }
+        """;
+
+    /// <summary>Read deployment phases without retrieving logs or arbitrary event payloads.</summary>
+    public const string DeploymentEvents = """
+        query deploymentEvents($id: String!) {
+          deploymentEvents(id: $id, last: 10) { edges { node { step completedAt } } }
+        }
+        """;
+
+    /// <summary>Reads the status of the exact deployment returned by serviceInstanceDeployV2.</summary>
+    public const string Deployment = """
+        query deployment($id: String!) {
+          deployment(id: $id) { status }
         }
         """;
 
@@ -275,24 +334,7 @@ public static class RailwayGraphQLOperations
     /// </summary>
     public const string CustomDomainUpdate = """
         mutation customDomainUpdate($environmentId: String!, $id: String!, $targetPort: Int) {
-          customDomainUpdate(environmentId: $environmentId, id: $id, targetPort: $targetPort) {
-            id
-            domain
-            targetPort
-            status {
-              verified
-              verificationToken
-              verificationDnsHost
-              certificateStatus
-              dnsRecords {
-                fqdn
-                recordType
-                requiredValue
-                purpose
-                status
-              }
-            }
-          }
+          customDomainUpdate(environmentId: $environmentId, id: $id, targetPort: $targetPort)
         }
         """;
 
@@ -443,6 +485,8 @@ public static class RailwayGraphQLOperations
                   volumeId
                   environmentId
                   mountPath
+                  region
+                  isPendingDeletion
                 }
               }
               pageInfo {

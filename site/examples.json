@@ -1,0 +1,166 @@
+{
+  "Playground": {
+    "source": "using Aspire.Hosting.Railway;\n\nvar builder = DistributedApplication.CreateBuilder(args);\n\nvar railway = builder.AddRailwayEnvironment(\"railway\");\n\nvar region = RailwayRegion.EuropeWest4;\n\nvar db = builder.AddPostgres(\"postgres\")\n    .PublishAsRailwayPostgres(p => p.Region = region);\n\nvar cache = builder.AddRedis(\"redis\")\n    .PublishAsRailwayRedis(r => r.Region = region);\n\nvar uploads = builder.AddRailwayBucket(\"uploads\")\n    .WithRegion(RailwayBucketRegion.Ams);\n\nbuilder.AddDotnetProject(\"api\", \"../Playground.Api/Api.csproj\")\n    .WithReplicas(2)\n    .WithHttpHealthCheck(\"/health\")\n    .WithReference(db)\n    .WithReference(cache)\n    .WithReference(uploads)\n    .WaitFor(db)\n    .WaitFor(cache)\n    .WithExternalHttpEndpoints()\n    .PublishAsRailwayService(s =>\n    {\n        s.Region = region;\n        s.Cpu = 1;\n        s.MemoryGb = 2;\n        s.HealthcheckTimeoutSeconds = 120;\n        s.RestartPolicy = RailwayRestartPolicy.OnFailure;\n        s.RestartPolicyMaxRetries = 10;\n        s.CustomDomains.Add(\"api.example.com\");\n    });\n\nif (builder.ExecutionContext.IsPublishMode)\n{\n    var registry = builder.AddContainerRegistry(\"ghcr\", \"ghcr.io\", \"example/playground\")\n        .WithUsername(builder.AddParameter(\"ghcr-username\"))\n        .WithPassword(builder.AddParameter(\"ghcr-password\", secret: true));\n    railway.WithContainerRegistry(registry);\n}\n\nbuilder.Build().Run();\n",
+    "plan": {
+      "schemaVersion": "1.0",
+      "computeEnvironment": "railway",
+      "railwayEnvironmentName": "production",
+      "parameters": [
+        "RAILWAY_TOKEN",
+        "ghcr-username",
+        "ghcr-password"
+      ],
+      "adoptExisting": false,
+      "duplicateProductionWhenCreatingStaging": true,
+      "createEmptyEnvironment": false,
+      "containerRegistryEndpoint": "ghcr.io",
+      "services": [
+        {
+          "name": "api",
+          "image": "{api.containerImage}",
+          "environment": {
+            "OTEL_DOTNET_EXPERIMENTAL_OTLP_RETRY": "in_memory",
+            "ASPNETCORE_FORWARDEDHEADERS_ENABLED": "true",
+            "ConnectionStrings__postgres": "Host=${{postgres.PGHOST}};Port=${{postgres.PGPORT}};Username=${{postgres.PGUSER}};Password=${{postgres.PGPASSWORD}};Database=${{postgres.PGDATABASE}}",
+            "ConnectionStrings__redis": "${{redis.REDISHOST}}:${{redis.REDISPORT}},password=${{redis.REDISPASSWORD}}",
+            "ConnectionStrings__uploads": "railway-bucket://uploads"
+          },
+          "region": "europe-west4-drams3a",
+          "replicas": 2,
+          "cpu": 1,
+          "memoryGb": 2,
+          "healthcheckPath": "/health",
+          "healthcheckTimeout": 120,
+          "restartPolicyType": "ON_FAILURE",
+          "restartPolicyMaxRetries": 10,
+          "customDomains": [
+            "api.example.com"
+          ]
+        }
+      ],
+      "managedServices": [
+        {
+          "name": "postgres",
+          "kind": "postgres",
+          "templateCode": "postgres",
+          "privateReferenceVariable": "DATABASE_URL",
+          "region": "europe-west4-drams3a"
+        },
+        {
+          "name": "redis",
+          "kind": "redis",
+          "templateCode": "redis",
+          "privateReferenceVariable": "REDIS_URL",
+          "region": "europe-west4-drams3a"
+        },
+        {
+          "name": "uploads",
+          "kind": "bucket",
+          "region": "ams"
+        }
+      ]
+    }
+  },
+  "Databases": {
+    "source": "using Aspire.Hosting.Railway;\n\nvar builder = DistributedApplication.CreateBuilder(args);\nbuilder.AddRailwayEnvironment(\"railway\");\n\nvar region = RailwayRegion.EuropeWest4;\n\nvar mysql = builder.AddMySql(\"mysql\")\n    .PublishAsRailwayMySql(s => s.Region = region);\nvar mongo = builder.AddMongoDB(\"mongo\")\n    .PublishAsRailwayMongoDB(s => s.Region = region);\n\nbuilder.AddDotnetProject(\"api\", \"../Databases.Api/Databases.Api.csproj\")\n    .WithReference(mysql)\n    .WithReference(mongo)\n    .WaitFor(mysql)\n    .WaitFor(mongo)\n    .WithHttpHealthCheck(\"/health\")\n    .WithExternalHttpEndpoints()\n    .PublishAsRailwayService(service =>\n    {\n        service.GitHubRepository = \"intrepid-developer/aspire-hosting-railway\";\n        service.Branch = \"main\";\n        service.DockerfilePath = \"samples/Databases.Api/Dockerfile\";\n        service.WatchPatterns.Add(\"/samples/Databases.Api/**\");\n        service.WatchPatterns.Add(\"/Directory.*.props\");\n        service.Region = region;\n        service.TracingEnabled = true;\n    });\n\nbuilder.Build().Run();\n",
+    "plan": {
+      "schemaVersion": "1.0",
+      "computeEnvironment": "railway",
+      "railwayEnvironmentName": "production",
+      "parameters": [
+        "RAILWAY_TOKEN"
+      ],
+      "adoptExisting": false,
+      "duplicateProductionWhenCreatingStaging": true,
+      "createEmptyEnvironment": false,
+      "services": [
+        {
+          "name": "api",
+          "gitHubRepository": "intrepid-developer/aspire-hosting-railway",
+          "branch": "main",
+          "dockerfilePath": "samples/Databases.Api/Dockerfile",
+          "tracingEnabled": true,
+          "watchPatterns": [
+            "/samples/Databases.Api/**",
+            "/Directory.*.props"
+          ],
+          "environment": {
+            "OTEL_DOTNET_EXPERIMENTAL_OTLP_RETRY": "in_memory",
+            "ASPNETCORE_FORWARDEDHEADERS_ENABLED": "true",
+            "ConnectionStrings__mysql": "Server=${{mysql.MYSQLHOST}};Port=${{mysql.MYSQLPORT}};User ID=${{mysql.MYSQLUSER}};Password=${{mysql.MYSQLPASSWORD}};Database=${{mysql.MYSQLDATABASE}}",
+            "ConnectionStrings__mongo": "${{mongo.MONGO_URL}}"
+          },
+          "region": "europe-west4-drams3a",
+          "healthcheckPath": "/health"
+        }
+      ],
+      "managedServices": [
+        {
+          "name": "mysql",
+          "kind": "mysql",
+          "templateCode": "mysql",
+          "privateReferenceVariable": "MYSQL_URL",
+          "region": "europe-west4-drams3a"
+        },
+        {
+          "name": "mongo",
+          "kind": "mongo",
+          "templateCode": "mongo",
+          "privateReferenceVariable": "MONGO_URL",
+          "region": "europe-west4-drams3a"
+        }
+      ]
+    }
+  },
+  "Website": {
+    "source": "using Aspire.Hosting.ApplicationModel;\n\nvar builder = DistributedApplication.CreateBuilder(args);\nbuilder.AddRailwayEnvironment(\"railway\");\n\nvar site = builder.AddExecutable(\"site\", \"python3\", \"../../site\", \"-m\", \"http.server\")\n    .WithHttpEndpoint(name: \"http\")\n    .WithExternalHttpEndpoints()\n    .PublishAsRailwayService(s =>\n    {\n        s.WebsiteRepository = \"intrepid-developer/aspire-hosting-railway\";\n        s.RootDirectory = \"/site\";\n    });\n\nsite.WithArgs(site.GetEndpoint(\"http\").Property(EndpointProperty.TargetPort), \"--bind\", \"127.0.0.1\");\n\nbuilder.Build().Run();\n",
+    "plan": {
+      "schemaVersion": "1.0",
+      "computeEnvironment": "railway",
+      "railwayEnvironmentName": "production",
+      "parameters": [
+        "RAILWAY_TOKEN"
+      ],
+      "adoptExisting": false,
+      "duplicateProductionWhenCreatingStaging": true,
+      "createEmptyEnvironment": false,
+      "services": [
+        {
+          "name": "site",
+          "websiteRepository": "intrepid-developer/aspire-hosting-railway",
+          "rootDirectory": "/site",
+          "environment": {}
+        }
+      ],
+      "managedServices": []
+    }
+  },
+  "Functions": {
+    "source": "var builder = DistributedApplication.CreateBuilder(args);\nbuilder.AddRailwayEnvironment(\"railway\");\n\nbuilder.AddExecutable(\"counter\", \"bun\", \".\", \"run\", \"counter.ts\")\n    .WithHttpEndpoint(env: \"PORT\")\n    .WithExternalHttpEndpoints()\n    .WithHttpHealthCheck(\"/health\")\n    .WithVolume(\"counts\", \"/data\", \"DATA_DIR\")\n    .PublishAsRailwayService(service =>\n    {\n        service.FunctionSourcePath = \"counter.ts\";\n        service.FunctionRuntimeVersion = \"1.4.0\";\n        service.TracingEnabled = true;\n    });\n\nbuilder.Build().Run();\n",
+    "plan": {
+      "schemaVersion": "1.0",
+      "computeEnvironment": "railway",
+      "railwayEnvironmentName": "production",
+      "parameters": [
+        "RAILWAY_TOKEN"
+      ],
+      "adoptExisting": false,
+      "duplicateProductionWhenCreatingStaging": true,
+      "createEmptyEnvironment": false,
+      "services": [
+        {
+          "name": "counter",
+          "functionSourcePath": "counter.ts",
+          "functionRuntimeVersion": "1.4.0",
+          "tracingEnabled": true,
+          "volumeMountPath": "/data",
+          "environment": {
+            "DATA_DIR": "/data"
+          },
+          "healthcheckPath": "/health"
+        }
+      ],
+      "managedServices": []
+    }
+  }
+}

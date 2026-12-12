@@ -19,6 +19,9 @@ internal sealed class ScriptedGraphQLHandler : HttpMessageHandler
     public List<string> Operations { get; } = [];
     public List<string> Bodies { get; } = [];
 
+    public void Enqueue(string operationName, Func<string, string> fixture) =>
+        Enqueue(operationName, fixture(operationName));
+
     public void Enqueue(string operationName, string responseJson)
     {
         if (!_responses.TryGetValue(operationName, out var queue))
@@ -187,7 +190,20 @@ internal static class GraphQLFixtures
     public static string ServiceCreateUploads =>
         """{"data":{"serviceCreate":{"id":"svc_uploads_placeholder","name":"uploads"}}}""";
 
-    public static string ScalarSuccess => """{"data":true}""";
+    public static void EnqueueSuccessfulDeployment(ScriptedGraphQLHandler handler)
+    {
+        handler.Enqueue("serviceInstanceDeployV2", ScalarSuccess);
+        handler.Enqueue("deployment", """{"data":{"deployment":{"status":"SUCCESS"}}}""");
+    }
+
+    public static string ScalarSuccess(string operationName) => operationName switch
+    {
+        "serviceInstanceDeployV2" => """{"data":{"serviceInstanceDeployV2":"deployment_placeholder"}}""",
+        "serviceInstanceUpdate" => """{"data":{"serviceInstanceUpdate":true}}""",
+        "serviceInstanceLimitsUpdate" => """{"data":{"serviceInstanceLimitsUpdate":true}}""",
+        "variableCollectionUpsert" => """{"data":{"variableCollectionUpsert":true}}""",
+        _ => throw new InvalidOperationException($"No scalar fixture for '{operationName}'.")
+    };
 
     public static string ServiceDelete => """{"data":{"serviceDelete":true}}""";
 
@@ -338,9 +354,9 @@ internal static class GraphQLFixtures
                 ["project"] = new JsonObject
                 {
                     ["name"] = "railway",
-                    ["services"] = new JsonObject { ["edges"] = serviceEdges },
-                    ["environments"] = new JsonObject { ["edges"] = environmentEdges },
-                    ["buckets"] = new JsonObject { ["edges"] = bucketEdges }
+                    ["services"] = new JsonObject { ["edges"] = serviceEdges, ["pageInfo"] = new JsonObject { ["hasNextPage"] = false } },
+                    ["environments"] = new JsonObject { ["edges"] = environmentEdges, ["pageInfo"] = new JsonObject { ["hasNextPage"] = false } },
+                    ["buckets"] = new JsonObject { ["edges"] = bucketEdges, ["pageInfo"] = new JsonObject { ["hasNextPage"] = false } }
                 }
             }
         };
@@ -509,7 +525,7 @@ internal static class GraphQLFixtures
     }
 
     public static string CustomDomainUpdate =>
-        """{"data":{"customDomainUpdate":{"id":"cdom_placeholder","domain":"api.example.com","targetPort":80,"status":{"verified":false,"verificationToken":"verify-placeholder","verificationDnsHost":"_railway.example.com","certificateStatus":"CERTIFICATE_STATUS_TYPE_ISSUING","dnsRecords":[{"fqdn":"api.example.com","recordType":"DNS_RECORD_TYPE_CNAME","requiredValue":"api-placeholder.up.railway.app","purpose":"DNS_RECORD_PURPOSE_TRAFFIC_ROUTE","status":"DNS_RECORD_STATUS_REQUIRES_UPDATE"}]}}}}""";
+        """{"data":{"customDomainUpdate":true}}""";
 
     public static JsonElement GetCustomDomainCreateInput(IEnumerable<string> bodies)
     {
@@ -708,6 +724,7 @@ internal static class GraphQLFixtures
         var client = new RailwayGraphQLClient(new HttpClient(handler));
         return new RailwayGraphQLApplyService(client, new RailwayApplyOptions
         {
+            DeploymentPollInterval = TimeSpan.Zero,
             WorkflowPollInterval = TimeSpan.Zero,
             WorkflowTimeout = TimeSpan.FromSeconds(5),
             BucketCredentialsPollInterval = TimeSpan.Zero,

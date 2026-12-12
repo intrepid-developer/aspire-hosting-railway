@@ -78,6 +78,13 @@ public sealed class RailwayGraphQLDestroyService
                 "deployment state has no environment id and project(id) has no matching environment.");
         }
 
+        if (!liveEnvironments.Any(candidate => string.Equals(candidate.Id, environmentId, StringComparison.Ordinal)))
+        {
+            throw new InvalidOperationException(
+                $"Cannot destroy Railway environment '{plan.RailwayEnvironmentName}': " +
+                "the recorded environment id is absent from the project inventory.");
+        }
+
         var inventory = BuildInventory(plan, snapshot, liveServices, liveBuckets, liveEnvironments, project);
         await ReportInventoryAsync(plan, projectId, environmentId, inventory, reportingStep, cancellationToken)
             .ConfigureAwait(false);
@@ -86,9 +93,7 @@ public sealed class RailwayGraphQLDestroyService
         var adoptedProject = plan.AdoptExisting || !string.IsNullOrWhiteSpace(request.AdoptedProjectId);
         var adoptedEnvironment = plan.AdoptExisting || !string.IsNullOrWhiteSpace(request.AdoptedEnvironmentId);
         var otherEnvironments = liveEnvironments
-            .Where(candidate =>
-                !string.Equals(candidate.Id, environmentId, StringComparison.Ordinal) &&
-                !string.Equals(candidate.Name, plan.RailwayEnvironmentName, StringComparison.OrdinalIgnoreCase))
+            .Where(candidate => !string.Equals(candidate.Id, environmentId, StringComparison.Ordinal))
             .ToArray();
 
         await DeleteCreatedDomainsAsync(
@@ -600,9 +605,11 @@ public sealed class RailwayGraphQLDestroyService
         DestroyService service,
         bool adoptedProject)
     {
-        if (snapshot.CreatedServiceIds.ContainsKey(service.Name))
+        if (snapshot.CreatedServiceIds.TryGetValue(service.Name, out var createdId))
         {
-            return true;
+            // Older template deployments used the resource name as a marker
+            // until the service id was available.
+            return createdId == service.Id || (service.Kind == DestroyServiceKind.Managed && createdId == service.Name);
         }
 
         if (adoptedProject || plan.AdoptExisting)
@@ -610,11 +617,7 @@ public sealed class RailwayGraphQLDestroyService
             return false;
         }
 
-        if (snapshot.CreatedProject == true)
-        {
-            return true;
-        }
-
+        // Creating the project does not give us ownership of services added later.
         // Preview.11 state has ids but no created-vs-adopted flags. AppHost is
         // not AsExisting, so treat persisted service ids as created-by-us.
         return snapshot.CreatedProject is null &&

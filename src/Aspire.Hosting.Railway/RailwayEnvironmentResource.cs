@@ -3,6 +3,7 @@
 #pragma warning disable ASPIREPIPELINES004
 #pragma warning disable ASPIRECOMPUTE002
 
+using System.Collections.Concurrent;
 using System.Text.Json.Nodes;
 
 using Aspire.Hosting.ApplicationModel;
@@ -18,8 +19,10 @@ namespace Aspire.Hosting.Railway;
 /// <summary>
 /// Railway project compute environment used by <c>aspire publish</c>, <c>aspire deploy</c>, and <c>aspire destroy</c>.
 /// </summary>
-public sealed class RailwayEnvironmentResource : Resource, IComputeEnvironmentResource
+public sealed class RailwayEnvironmentResource : Resource, IComputeEnvironmentResource, IComputeEnvironmentWithVolumeMounts
 {
+    internal string? AppHostDirectory { get; init; }
+
     /// <summary>
     /// Initializes a new Railway compute environment and registers pipeline steps.
     /// </summary>
@@ -182,10 +185,63 @@ public sealed class RailwayEnvironmentResource : Resource, IComputeEnvironmentRe
         return steps;
     }
 
+    // Pipeline configuration, target preparation and plan generation can each
+    // run first. Apply user callbacks once to the same target throughout.
+    private readonly ConcurrentDictionary<IResource, RailwayServiceResource> _targets = new();
+
+    internal RailwayServiceResource GetServiceTarget(IResource resource)
+    {
+        if (resource.GetDeploymentTargetAnnotation(this)?.DeploymentTarget is RailwayServiceResource prepared)
+        {
+            return prepared;
+        }
+
+        return _targets.GetOrAdd(resource, target =>
+        {
+            var service = new RailwayServiceResource(target.Name, target, this)
+            {
+                RailwayServiceName = GetRailwayServiceName(target)
+            };
+            target.Annotations.OfType<RailwayServiceCustomizationAnnotation>().LastOrDefault()?.Configure?.Invoke(service);
+            return service;
+        });
+    }
+
+    internal IEnumerable<IResource> GetServiceResources(DistributedApplicationModel model)
+    {
+        // Source-backed services can run locally as executables with no container build.
+        var compute = model.GetComputeResources().ToHashSet();
+        foreach (var resource in model.Resources)
+        {
+            if (resource.Annotations.OfType<IRailwayManagedServiceAnnotation>().Any() ||
+                resource.IsExcludedFromPublish() ||
+                (resource.GetComputeEnvironment() is { } assigned && !ReferenceEquals(assigned, this)))
+            {
+                continue;
+            }
+
+            if (compute.Contains(resource) ||
+                (resource.TryGetLastAnnotation<RailwayServiceCustomizationAnnotation>(out _) &&
+                 !GetServiceTarget(resource).RequiresImage))
+            {
+                yield return resource;
+            }
+        }
+    }
+
+    private bool UsesRailwayBuild(IResource resource) =>
+        resource.TryGetLastAnnotation<RailwayServiceCustomizationAnnotation>(out _) &&
+        !GetServiceTarget(resource).RequiresImage;
+
     internal void ConfigurePipeline(PipelineConfigurationContext context)
     {
         foreach (var computeResource in context.Model.GetBuildResources())
         {
+            if (UsesRailwayBuild(computeResource))
+            {
+                continue;
+            }
+
             var buildSteps = context.GetSteps(computeResource, WellKnownPipelineTags.BuildCompute);
             buildSteps.RequiredBy(WellKnownPipelineSteps.Deploy)
                 .RequiredBy($"deploy-{Name}")
@@ -194,6 +250,11 @@ public sealed class RailwayEnvironmentResource : Resource, IComputeEnvironmentRe
 
         foreach (var pushResource in context.Model.GetBuildAndPushResources())
         {
+            if (UsesRailwayBuild(pushResource))
+            {
+                continue;
+            }
+
             var pushSteps = context.GetSteps(pushResource, WellKnownPipelineTags.PushContainerImage);
             var deploySteps = context.GetSteps(this, WellKnownPipelineTags.DeployCompute);
             deploySteps.DependsOn(pushSteps);
@@ -207,31 +268,13 @@ public sealed class RailwayEnvironmentResource : Resource, IComputeEnvironmentRe
             return Task.CompletedTask;
         }
 
-        foreach (var resource in context.Model.GetComputeResources())
+        foreach (var resource in GetServiceResources(context.Model))
         {
-            if (resource.Annotations.OfType<IRailwayManagedServiceAnnotation>().Any())
-            {
-                continue;
-            }
-
-            var assigned = resource.GetComputeEnvironment();
-            if (assigned is not null && !ReferenceEquals(assigned, this))
-            {
-                continue;
-            }
-
-            var service = new RailwayServiceResource(resource.Name, resource, this)
-            {
-                RailwayServiceName = GetRailwayServiceName(resource)
-            };
-
-            var customization = resource.Annotations.OfType<RailwayServiceCustomizationAnnotation>().LastOrDefault();
-            customization?.Configure?.Invoke(service);
-
+            var service = GetServiceTarget(resource);
             resource.Annotations.Add(new DeploymentTargetAnnotation(service)
             {
                 ComputeEnvironment = this,
-                ContainerRegistry = ResolveContainerRegistry(context.Model)
+                ContainerRegistry = service.RequiresImage ? ResolveContainerRegistry(context.Model) : null
             });
         }
 
@@ -270,12 +313,9 @@ public sealed class RailwayEnvironmentResource : Resource, IComputeEnvironmentRe
 
     internal async Task DeployAsync(PipelineStepContext context)
     {
-        var imageBasedServices = context.Model.GetComputeResources()
-            .Where(resource => resource.GetDeploymentTargetAnnotation(this) is not null)
-            .Where(resource => !resource.Annotations.OfType<IRailwayManagedServiceAnnotation>().Any())
-            .ToArray();
-
-        if (imageBasedServices.Length > 0 && ResolveContainerRegistry(context.Model) is null)
+        var aspireEnvironment = context.Services.GetService<IHostEnvironment>()?.EnvironmentName;
+        var plan = RailwayPlanBuilder.Create(context.Model, this, aspireEnvironment);
+        if (plan.Services.Exists(service => service.RequiresImage) && ResolveContainerRegistry(context.Model) is null)
         {
             throw new InvalidOperationException(
                 "Railway has no container image registry. Add GHCR or Docker Hub with " +
@@ -284,8 +324,6 @@ public sealed class RailwayEnvironmentResource : Resource, IComputeEnvironmentRe
                 "image-based services. Do not use `railway up`.");
         }
 
-        var aspireEnvironment = context.Services.GetService<IHostEnvironment>()?.EnvironmentName;
-        var plan = RailwayPlanBuilder.Create(context.Model, this, aspireEnvironment);
         var token = await ResolveTokenAsync(context).ConfigureAwait(false);
         var request = await CreateApplyRequestAsync(context, plan, token).ConfigureAwait(false);
 
@@ -494,7 +532,7 @@ public sealed class RailwayEnvironmentResource : Resource, IComputeEnvironmentRe
             DuplicateProductionWhenCreatingStaging = DuplicateProductionWhenCreatingStaging,
             CreateEmptyEnvironment = CreateEmptyEnvironment,
             RegistryCredentials = await ResolveRegistryCredentialsAsync(
-                    ResolveContainerRegistry(context.Model),
+                    plan.Services.Exists(service => service.RequiresImage) ? ResolveContainerRegistry(context.Model) : null,
                     context.CancellationToken)
                 .ConfigureAwait(false)
         };
@@ -503,15 +541,23 @@ public sealed class RailwayEnvironmentResource : Resource, IComputeEnvironmentRe
         {
             var resource = context.Model.Resources.FirstOrDefault(candidate =>
                 string.Equals(GetRailwayServiceName(candidate), service.Name, StringComparison.OrdinalIgnoreCase));
-            var image = await ResolveDeployImageAsync(
-                    resource,
-                    ResolveContainerRegistry(context.Model),
-                    service.Image,
-                    context.CancellationToken)
-                .ConfigureAwait(false);
-            if (!string.IsNullOrWhiteSpace(image))
+            if (service.FunctionSourcePath is { } path)
             {
-                request.ServiceImages[service.Name] = image;
+                request.FunctionCommands[service.Name] = await RailwayFunction.ReadCommandAsync(
+                    AppHostDirectory, path, context.CancellationToken).ConfigureAwait(false);
+            }
+            else if (service.RequiresImage)
+            {
+                var image = await ResolveDeployImageAsync(
+                        resource,
+                        ResolveContainerRegistry(context.Model),
+                        service.Image,
+                        context.CancellationToken)
+                    .ConfigureAwait(false);
+                if (!string.IsNullOrWhiteSpace(image))
+                {
+                    request.ServiceImages[service.Name] = image;
+                }
             }
 
             if (resource is not null && RailwayHttpEndpointMapper.HasExternalHttpEndpoint(resource))

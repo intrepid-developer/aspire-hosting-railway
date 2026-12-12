@@ -57,7 +57,7 @@ public sealed class RailwayPlan
     public string? ContainerRegistryEndpoint { get; set; }
 
     /// <summary>
-    /// Gets or sets compute services that will be deployed from a container image.
+    /// Gets or sets image services and GitHub-backed Railway Websites.
     /// </summary>
     [JsonPropertyName("services")]
     public List<RailwayPlanService> Services { get; set; } = [];
@@ -110,6 +110,74 @@ public sealed class RailwayPlanService
     /// </summary>
     [JsonPropertyName("image")]
     public string? Image { get; set; }
+
+    /// <summary>GitHub owner/repo for a Railway Website. Mutually exclusive with image.</summary>
+    [JsonPropertyName("websiteRepository")]
+    public string? WebsiteRepository { get; set; }
+
+    /// <summary>GitHub owner/repo for an ordinary Railway service built from source.</summary>
+    [JsonPropertyName("gitHubRepository")]
+    public string? GitHubRepository { get; set; }
+
+    /// <summary>Single Railway Function TypeScript file relative to the AppHost directory.</summary>
+    [JsonPropertyName("functionSourcePath")]
+    public string? FunctionSourcePath { get; set; }
+
+    /// <summary>Optional numeric Bun runtime version. Omit to query Railway for the latest image.</summary>
+    [JsonPropertyName("functionRuntimeVersion")]
+    public string? FunctionRuntimeVersion { get; set; }
+
+
+    /// <summary>Git branch to deploy from the repository.</summary>
+    [JsonPropertyName("branch")]
+    public string? Branch { get; set; }
+
+    /// <summary>Wait for GitHub checks on the matching deployment trigger.</summary>
+    [JsonPropertyName("waitForChecks")]
+    public bool? WaitForChecks { get; set; }
+
+    /// <summary>Enable or disable automatic GitHub deployments.</summary>
+    [JsonPropertyName("autoDeploy")]
+    public bool? AutoDeploy { get; set; }
+
+    /// <summary>Repository path to the Railway configuration file.</summary>
+    [JsonPropertyName("railwayConfigFile")]
+    public string? RailwayConfigFile { get; set; }
+
+    /// <summary>Repository path to the Dockerfile used for a service build.</summary>
+    [JsonPropertyName("dockerfilePath")]
+    public string? DockerfilePath { get; set; }
+
+    /// <summary>Enable or disable Railway tracing for the service.</summary>
+    [JsonPropertyName("tracingEnabled")]
+    public bool? TracingEnabled { get; set; }
+
+    /// <summary>Enable or disable Railway automatic instrumentation.</summary>
+    [JsonPropertyName("autoInstrumentationEnabled")]
+    public bool? AutoInstrumentationEnabled { get; set; }
+
+    /// <summary>Enable or disable outbound IPv6 connections.</summary>
+    [JsonPropertyName("ipv6EgressEnabled")]
+    public bool? IPv6EgressEnabled { get; set; }
+
+    /// <summary>GitHub paths that trigger builds. Leave empty to preserve Railway settings.</summary>
+    [JsonPropertyName("watchPatterns")]
+    public List<string>? WatchPatterns { get; set; }
+
+    /// <summary>Service volume target from Aspire WithVolume.</summary>
+    [JsonPropertyName("volumeMountPath")]
+    public string? VolumeMountPath { get; set; }
+
+    internal bool RequiresImage => WebsiteRepository is null && GitHubRepository is null && FunctionSourcePath is null;
+    internal string? Repository => WebsiteRepository ?? GitHubRepository;
+
+    /// <summary>Optional repository root for a Website build.</summary>
+    [JsonPropertyName("rootDirectory")]
+    public string? RootDirectory { get; set; }
+
+    /// <summary>Optional repository build command. Stored verbatim, never include secrets.</summary>
+    [JsonPropertyName("buildCommand")]
+    public string? BuildCommand { get; set; }
 
     /// <summary>
     /// Gets or sets environment entries as Railway reference expressions, parameter names, or literals.
@@ -262,10 +330,18 @@ public sealed class RailwayPlanService
 }
 
 /// <summary>
-/// A managed Postgres, Redis, or bucket entry in <see cref="RailwayPlan"/>.
+/// A managed database or bucket entry in <see cref="RailwayPlan"/>.
 /// </summary>
 public sealed class RailwayPlanManagedService
 {
+    // The template code is not necessarily the service name (mongo vs MongoDB).
+    internal bool RequiresTemplateNameLookup => TemplateCode is "mysql" or "mongo";
+
+    internal bool MatchesServiceName(string name) =>
+        string.Equals(Name, name, StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(TemplateCode, name, StringComparison.OrdinalIgnoreCase) ||
+        (TemplateCode == "mongo" && string.Equals(name, "MongoDB", StringComparison.OrdinalIgnoreCase));
+
     /// <summary>
     /// Gets or sets the Aspire resource name.
     /// </summary>
@@ -273,7 +349,7 @@ public sealed class RailwayPlanManagedService
     public string Name { get; set; } = "";
 
     /// <summary>
-    /// Gets or sets the kind (<c>postgres</c>, <c>redis</c>, <c>bucket</c>).
+    /// Gets or sets the kind (<c>postgres</c>, <c>redis</c>, <c>mysql</c>, <c>mongo</c>, <c>bucket</c>).
     /// </summary>
     [JsonPropertyName("kind")]
     public string Kind { get; set; } = "";
@@ -303,7 +379,7 @@ public sealed class RailwayPlanManagedService
     /// <summary>
     /// Gets or sets the managed-service region. Buckets store Tigris
     /// airport codes (<c>iad</c> / <c>sjc</c> / <c>ams</c> / <c>sin</c>).
-    /// Official Postgres / Redis store compute <c>Region.region</c> ids.
+    /// Database templates store compute <c>Region.region</c> ids.
     /// Omitted when unset. Tokens are never involved.
     /// </summary>
     [JsonPropertyName("region")]

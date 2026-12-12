@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Aspire for Railway · Interactive examples</title>
+  <meta name="description" content="Explore how an Aspire AppHost becomes a Railway deployment plan for APIs, databases, buckets and Websites.">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <nav aria-label="Project">
+      <a class="brand" href="./"><img src="mark.svg" alt="" width="32" height="32">Aspire for Railway</a>
+      <a href="https://github.com/intrepid-developer/aspire-hosting-railway/blob/main/docs/getting-started.md">Getting started ↗</a>
+      <a class="github-link" aria-label="GitHub repository" href="https://github.com/intrepid-developer/aspire-hosting-railway">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+          <path d="M12 .7a11.6 11.6 0 0 0-3.66 22.61c.58.11.8-.25.8-.56v-2.17c-3.25.7-3.94-1.38-3.94-1.38-.53-1.35-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.73 1.27 3.4.97.1-.75.4-1.26.74-1.56-2.6-.29-5.32-1.3-5.32-5.78 0-1.28.46-2.33 1.2-3.15-.12-.3-.52-1.49.12-3.1 0 0 .98-.32 3.2 1.2a11.2 11.2 0 0 1 5.84 0c2.23-1.52 3.2-1.2 3.2-1.2.64 1.61.24 2.8.12 3.1.75.82 1.2 1.87 1.2 3.15 0 4.5-2.73 5.48-5.33 5.77.42.36.79 1.07.79 2.16v3.24c0 .31.21.68.8.56A11.6 11.6 0 0 0 12 .7Z"/>
+        </svg><span>GitHub ↗</span>
+      </a>
+    </nav>
+  </header>
+  <main>
+    <div class="intro">
+      <div>
+        <h1>From AppHost to Railway</h1>
+        <p>Select a service to see how Aspire maps it to Railway.</p>
+      </div>
+      <label>
+        <select aria-label="Example" id="example">
+          <option value="Playground">API + storage</option>
+          <option value="Databases">MySQL + MongoDB</option>
+          <option value="Functions">Function + volume</option>
+          <option value="Website">Railway Website</option>
+        </select>
+      </label>
+    </div>
+    <div class="workspace">
+      <section class="editor" aria-label="AppHost and published plan">
+        <div class="bar">
+          <button id="source" aria-pressed="true">AppHost.cs</button>
+          <button id="plan" aria-pressed="false">railway-plan.json</button>
+          <button id="copy" title="Copy file" aria-label="Copy file">
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M15 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></svg>
+          </button>
+        </div>
+        <pre tabindex="0" aria-label="Example code"><code id="code">Loading examples…</code></pre>
+      </section>
+      <section class="graph" aria-label="Planned resources">
+        <div class="bar"><h2>Railway graph</h2><span id="count"></span></div>
+        <div id="canvas"></div>
+        <div id="inspector" aria-live="polite">
+          <div class="detail"><h2 id="resource"></h2><span id="kind"></span></div>
+          <div class="mapping"><code id="binding"></code><code id="operation"></code></div>
+        </div>
+      </section>
+      <footer>
+        <button id="command" aria-label="Copy example publish command"><b>›</b> aspire publish</button>
+        <a id="view">View example ↗</a>
+      </footer>
+    </div>
+    <output role="status"></output>
+    <noscript>Enable JavaScript to explore the graph, or open the samples in the GitHub repository.</noscript>
+  </main>
+</body>
+</html>

@@ -25,6 +25,9 @@ public sealed class RailwayApplyRequest
     /// <summary>Gets or sets whether a missing environment should be created empty.</summary>
     public bool CreateEmptyEnvironment { get; init; }
 
+    // Populated only by the AppHost. A plan supplied to ApplyAsync cannot read local files.
+    internal Dictionary<string, string> FunctionCommands { get; } = new(StringComparer.OrdinalIgnoreCase);
+
     /// <summary>Gets or sets resolved container image references keyed by Railway service name.</summary>
     public Dictionary<string, string> ServiceImages { get; init; } = new(StringComparer.OrdinalIgnoreCase);
 
@@ -51,6 +54,8 @@ public sealed class RailwayApplyRequest
 /// </summary>
 public sealed class RailwayApplyResult
 {
+    internal Dictionary<string, string> VolumeIds { get; } = new(StringComparer.OrdinalIgnoreCase);
+
     /// <summary>Gets the Railway project id that was created or adopted.</summary>
     public required string ProjectId { get; init; }
 
@@ -74,6 +79,9 @@ public sealed class RailwayApplyResult
     /// Used to rewrite <c>${{postgres.DATABASE_URL}}</c> to the live service name.
     /// </summary>
     public HashSet<string> AdoptedRailwayServiceNames { get; init; } = new(StringComparer.Ordinal);
+
+    // Resolve template aliases at deploy time only. State stores ids.
+    internal Dictionary<string, string> TemplateServiceNames { get; } = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Gets bucket ids keyed by Aspire resource name.</summary>
     public Dictionary<string, string> BucketIds { get; init; } = new(StringComparer.OrdinalIgnoreCase);
@@ -140,6 +148,12 @@ public sealed class RailwayApplyResult
 /// </summary>
 public sealed class RailwayApplyOptions
 {
+    /// <summary>Delay between checks for submitted service deployments.</summary>
+    public TimeSpan DeploymentPollInterval { get; set; } = TimeSpan.FromSeconds(5);
+
+    /// <summary>Maximum wait for the group of submitted service deployments.</summary>
+    public TimeSpan DeploymentTimeout { get; set; } = TimeSpan.FromMinutes(15);
+
     /// <summary>Gets or sets how long to wait between <c>workflowStatus</c> polls.</summary>
     public TimeSpan WorkflowPollInterval { get; set; } = TimeSpan.FromSeconds(2);
 
@@ -211,6 +225,7 @@ public sealed class RailwayDestroyResult
 /// </summary>
 internal sealed class RailwayDeploymentSnapshot
 {
+    public Dictionary<string, string> VolumeIds { get; } = new(StringComparer.OrdinalIgnoreCase);
     public string? ProjectId { get; set; }
     public string? EnvironmentId { get; set; }
     public string? ProductionEnvironmentId { get; set; }
@@ -243,6 +258,7 @@ internal static class RailwayDeploymentStateStore
     internal const string ServicesKey = "Services";
     internal const string BucketsKey = "Buckets";
     internal const string CustomDomainsKey = "CustomDomains";
+    internal const string VolumesKey = "Volumes";
     internal const string VolumeInstancesKey = "VolumeInstances";
     internal const string VolumeBackupSchedulesKey = "VolumeBackupSchedules";
     internal const string TemplatesKey = "Templates";
@@ -297,6 +313,7 @@ internal static class RailwayDeploymentStateStore
         var customDomainsRoot = section.Data[CustomDomainsKey] as JsonObject;
         CopyStringMap(customDomainsRoot?[railwayEnvironmentName] as JsonObject, snapshot.CustomDomainIds);
 
+        CopyStringMap(section.Data[VolumesKey]?[railwayEnvironmentName] as JsonObject, snapshot.VolumeIds);
         var volumeInstancesRoot = section.Data[VolumeInstancesKey] as JsonObject;
         CopyStringMap(volumeInstancesRoot?[railwayEnvironmentName] as JsonObject, snapshot.VolumeInstanceIds);
 
@@ -342,6 +359,7 @@ internal static class RailwayDeploymentStateStore
         WriteScopedMap(section.Data, ServicesKey, railwayEnvironmentName, result.ServiceIds);
         WriteScopedMap(section.Data, BucketsKey, railwayEnvironmentName, result.BucketIds);
         WriteScopedMap(section.Data, CustomDomainsKey, railwayEnvironmentName, result.CustomDomainIds);
+        WriteScopedMap(section.Data, VolumesKey, railwayEnvironmentName, result.VolumeIds);
         WriteScopedMap(section.Data, VolumeInstancesKey, railwayEnvironmentName, result.VolumeInstanceIds);
         WriteScopedMap(section.Data, VolumeBackupSchedulesKey, railwayEnvironmentName, result.VolumeBackupScheduleIds);
         WriteScopedMap(section.Data, CreatedServicesKey, railwayEnvironmentName, result.CreatedServiceIds);
@@ -391,6 +409,7 @@ internal static class RailwayDeploymentStateStore
         RemoveScoped(section.Data, ServicesKey, railwayEnvironmentName);
         RemoveScoped(section.Data, BucketsKey, railwayEnvironmentName);
         RemoveScoped(section.Data, CustomDomainsKey, railwayEnvironmentName);
+        RemoveScoped(section.Data, VolumesKey, railwayEnvironmentName);
         RemoveScoped(section.Data, VolumeInstancesKey, railwayEnvironmentName);
         RemoveScoped(section.Data, VolumeBackupSchedulesKey, railwayEnvironmentName);
         RemoveScoped(section.Data, TemplatesKey, railwayEnvironmentName);

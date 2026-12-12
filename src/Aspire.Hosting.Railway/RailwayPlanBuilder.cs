@@ -77,26 +77,32 @@ public static class RailwayPlanBuilder
             }
         }
 
-        foreach (var resource in model.GetComputeResources())
+        var volumes = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var resource in environment.GetServiceResources(model))
         {
-            if (resource.Annotations.OfType<IRailwayManagedServiceAnnotation>().Any())
-            {
-                continue;
-            }
-
-            var assigned = resource.GetComputeEnvironment();
-            if (assigned is not null && !ReferenceEquals(assigned, environment))
-            {
-                continue;
-            }
-
             var serviceName = environment.GetRailwayServiceName(resource);
             var service = new RailwayPlanService
             {
                 Name = serviceName
             };
 
-            if (resource.TryGetContainerImageName(out var imageName))
+            CopyComputeSettings(service, resource, environment);
+            if (service.WebsiteRepository is not null)
+            {
+                if (!RailwayHttpEndpointMapper.HasExternalHttpEndpoint(resource))
+                {
+                    throw new InvalidOperationException($"Railway Website '{serviceName}' requires WithExternalHttpEndpoints().");
+                }
+
+                // An Aspire dev server port is unrelated to the edge release.
+                service.TargetPort = null;
+            }
+            else if (!service.RequiresImage)
+            {
+                // Railway supplies the build or Function runtime image.
+                service.TargetPort = null;
+            }
+            else if (resource.TryGetContainerImageName(out var imageName))
             {
                 service.Image = imageName;
             }
@@ -105,8 +111,38 @@ public static class RailwayPlanBuilder
                 service.Image = $"{{{resource.Name}.containerImage}}";
             }
 
-            CopyComputeSettings(service, resource, environment);
+            var mounts = resource.Annotations.OfType<ContainerMountAnnotation>().ToArray();
+            if (mounts.Length > 0)
+            {
+                if (mounts is not [{ Type: ContainerMountType.Volume, IsReadOnly: false } mount])
+                {
+                    throw new InvalidOperationException(
+                        $"Railway service '{serviceName}' supports one writable WithVolume mount. Bind mounts and read-only mounts cannot be deployed.");
+                }
+
+                if (mount.Source is { } name && !volumes.Add(name))
+                {
+                    throw new InvalidOperationException($"Railway volume '{name}' cannot be shared between services.");
+                }
+
+                service.VolumeMountPath = mount.Target;
+            }
+
             AddCapturedEnvironment(plan, service, resource, model);
+            foreach (var binding in resource.Annotations.OfType<VolumeMountBindingAnnotation>())
+            {
+                if (binding.EnvironmentVariableName is null)
+                {
+                    continue;
+                }
+
+                if (service.VolumeMountPath is null || binding.MountPath != service.VolumeMountPath)
+                {
+                    throw new InvalidOperationException($"Railway service '{serviceName}' has a volume binding without a matching mount.");
+                }
+
+                service.Environment[binding.EnvironmentVariableName] = service.VolumeMountPath;
+            }
             AddReferencedConnectionStrings(plan, service, resource);
             plan.Services.Add(service);
         }
@@ -199,7 +235,8 @@ public static class RailwayPlanBuilder
         throw new InvalidOperationException(
             $"Railway {managed.Kind} '{managed.ServiceName}' is volume-backed and cannot be scaled. " +
             "Replicas cannot be used with volumes (https://docs.railway.com/volumes/reference). " +
-            "Do not set WithReplicas or PublishAsRailwayService scale/region/cpu/memory on PublishAsRailwayPostgres / PublishAsRailwayRedis.");
+            "Remove WithReplicas and PublishAsRailwayService from resources using PublishAsRailwayPostgres, " +
+            "PublishAsRailwayRedis, PublishAsRailwayMySql or PublishAsRailwayMongoDB.");
     }
 
     private static void CopyComputeSettings(
@@ -222,11 +259,22 @@ public static class RailwayPlanBuilder
             service.TargetPort = targetPort;
         }
 
-        var railwayService = GetConfiguredRailwayService(resource, environment);
-        if (railwayService is null)
-        {
-            return;
-        }
+        var railwayService = environment.GetServiceTarget(resource);
+        service.WebsiteRepository = railwayService.WebsiteRepository;
+        service.GitHubRepository = railwayService.GitHubRepository;
+        service.FunctionSourcePath = railwayService.FunctionSourcePath;
+        service.FunctionRuntimeVersion = railwayService.FunctionRuntimeVersion;
+        service.Branch = railwayService.Branch;
+        service.WaitForChecks = railwayService.WaitForChecks;
+        service.AutoDeploy = railwayService.AutoDeploy;
+        service.RailwayConfigFile = railwayService.RailwayConfigFile;
+        service.DockerfilePath = railwayService.DockerfilePath;
+        service.TracingEnabled = railwayService.TracingEnabled;
+        service.AutoInstrumentationEnabled = railwayService.AutoInstrumentationEnabled;
+        service.IPv6EgressEnabled = railwayService.IPv6EgressEnabled;
+        service.WatchPatterns = railwayService.WatchPatterns.Count == 0 ? null : [.. railwayService.WatchPatterns];
+        service.RootDirectory = railwayService.RootDirectory;
+        service.BuildCommand = railwayService.BuildCommand;
 
         if (railwayService.Region is { } region)
         {
@@ -297,29 +345,6 @@ public static class RailwayPlanBuilder
         {
             service.CustomDomains = [..customDomains];
         }
-    }
-
-    private static RailwayServiceResource? GetConfiguredRailwayService(
-        IResource resource,
-        RailwayEnvironmentResource environment)
-    {
-        if (resource.GetDeploymentTargetAnnotation(environment)?.DeploymentTarget is RailwayServiceResource prepared)
-        {
-            return prepared;
-        }
-
-        var customization = resource.Annotations.OfType<RailwayServiceCustomizationAnnotation>().LastOrDefault();
-        if (customization?.Configure is null)
-        {
-            return null;
-        }
-
-        var service = new RailwayServiceResource(resource.Name, resource, environment)
-        {
-            RailwayServiceName = environment.GetRailwayServiceName(resource)
-        };
-        customization.Configure(service);
-        return service;
     }
 
     private static void AddCapturedEnvironment(

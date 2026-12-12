@@ -230,8 +230,7 @@ public sealed class RailwayCustomDomainTests
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
         GraphQLFixtures.EnqueueGeneratedServiceDomainCreate(handler);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var request = GraphQLFixtures.CreateRequest();
         request.ExternalHttpServices.Add("api");
@@ -281,8 +280,7 @@ public sealed class RailwayCustomDomainTests
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("domains", GraphQLFixtures.DomainsWithService);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var request = GraphQLFixtures.CreateRequest();
         request.ExternalHttpServices.Add("api");
@@ -321,8 +319,7 @@ public sealed class RailwayCustomDomainTests
         firstHandler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         firstHandler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
         GraphQLFixtures.EnqueueGeneratedServiceDomainCreate(firstHandler);
-        firstHandler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        firstHandler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(firstHandler);
 
         var state = new MemoryDeploymentStateManager();
         var request = GraphQLFixtures.CreateRequest();
@@ -339,8 +336,7 @@ public sealed class RailwayCustomDomainTests
         secondHandler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         secondHandler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
         secondHandler.Enqueue("domains", GraphQLFixtures.DomainsWithService);
-        secondHandler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        secondHandler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(secondHandler);
 
         var secondRequest = GraphQLFixtures.CreateRequest();
         secondRequest.ExternalHttpServices.Add("api");
@@ -370,8 +366,7 @@ public sealed class RailwayCustomDomainTests
         firstHandler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         firstHandler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
         GraphQLFixtures.EnqueueGeneratedServiceDomainCreate(firstHandler);
-        firstHandler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        firstHandler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(firstHandler);
 
         var state = new MemoryDeploymentStateManager();
         var request = GraphQLFixtures.CreateRequest();
@@ -388,8 +383,7 @@ public sealed class RailwayCustomDomainTests
         secondHandler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         secondHandler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
         secondHandler.Enqueue("domains", GraphQLFixtures.DomainsEmpty);
-        secondHandler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        secondHandler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(secondHandler);
 
         var secondRequest = GraphQLFixtures.CreateRequest();
         secondRequest.ExternalHttpServices.Add("api");
@@ -416,8 +410,7 @@ public sealed class RailwayCustomDomainTests
         GraphQLFixtures.EnqueueGeneratedServiceDomainCreate(handler);
         handler.Enqueue("domains", GraphQLFixtures.DomainsWithCustom);
         handler.Enqueue("customDomain", GraphQLFixtures.CustomDomainQuery);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var plan = GraphQLFixtures.CreatePlan();
         plan.Services[0].CustomDomains = ["API.Example.com"];
@@ -446,8 +439,10 @@ public sealed class RailwayCustomDomainTests
         Assert.DoesNotContain("null", queryBody, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public async Task Apply_AdoptedDomainTargetPortChange_CallsCustomDomainUpdate()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Apply_AdoptedDomainTargetPortChange_CallsCustomDomainUpdate(bool accepted)
     {
         var handler = new ScriptedGraphQLHandler();
         handler.Enqueue("projectCreate", GraphQLFixtures.ProjectCreate);
@@ -457,9 +452,9 @@ public sealed class RailwayCustomDomainTests
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
         GraphQLFixtures.EnqueueGeneratedServiceDomainCreate(handler);
         handler.Enqueue("domains", GraphQLFixtures.DomainsWithCustom);
-        handler.Enqueue("customDomainUpdate", GraphQLFixtures.CustomDomainUpdate);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        handler.Enqueue("customDomainUpdate", accepted ? GraphQLFixtures.CustomDomainUpdate : """{"data":{"customDomainUpdate":false}}""");
+        handler.Enqueue("customDomain", GraphQLFixtures.CustomDomainQuery);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var plan = GraphQLFixtures.CreatePlan();
         plan.Services[0].CustomDomains = ["api.example.com"];
@@ -467,13 +462,21 @@ public sealed class RailwayCustomDomainTests
         var request = GraphQLFixtures.CreateRequest();
         request.ExternalHttpServices.Add("api");
 
-        await GraphQLFixtures.CreateApplyService(handler).ApplyAsync(
-            plan,
-            request,
-            new RecordingReportingStep(),
-            new MemoryDeploymentStateManager());
+        var apply = GraphQLFixtures.CreateApplyService(handler);
+        if (!accepted)
+        {
+            var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+                apply.ApplyAsync(plan, request, new RecordingReportingStep(), new MemoryDeploymentStateManager()));
+            Assert.Contains("customDomainUpdate", error.Message);
+            Assert.Equal(0, handler.Count("customDomain"));
+            Assert.Equal(0, handler.Count("serviceInstanceDeployV2"));
+            return;
+        }
 
+        await apply.ApplyAsync(plan, request, new RecordingReportingStep(), new MemoryDeploymentStateManager());
         Assert.Equal(1, handler.Count("customDomainUpdate"));
+        Assert.Equal(1, handler.Count("customDomain"));
+        Assert.DoesNotContain("targetPort: $targetPort) {", RailwayGraphQLOperations.CustomDomainUpdate);
         Assert.Equal(0, handler.Count("customDomainCreate"));
         var updateBody = handler.Bodies.Single(body =>
             body.Contains("\"operationName\":\"customDomainUpdate\"", StringComparison.Ordinal));
@@ -492,8 +495,7 @@ public sealed class RailwayCustomDomainTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var plan = GraphQLFixtures.CreatePlan();
         plan.Services[0].CustomDomains = ["api.example.com"];
@@ -560,8 +562,7 @@ public sealed class RailwayCustomDomainTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         await GraphQLFixtures.CreateApplyService(handler).ApplyAsync(
             GraphQLFixtures.CreatePlan(includePostgres: true, includeRedis: true, includeBucket: true),
@@ -633,8 +634,7 @@ public sealed class RailwayCustomDomainTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var builder = TestAppBuilder.CreatePublish();
         builder.Configuration["RAILWAY_TOKEN"] = GraphQLFixtures.Token;
@@ -713,8 +713,7 @@ public sealed class RailwayCustomDomainTests
             handler.Enqueue("customDomainCreate", GraphQLFixtures.CustomDomainCreate);
         }
 
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
     }
 
     private static PipelineStepContext CreatePipelineContext(DistributedApplicationModel model, IServiceProvider services)
