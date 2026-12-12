@@ -1,5 +1,7 @@
 # Getting started
 
+New to Aspire? [Install the Aspire CLI and publish a sample plan](quickstart.md).
+
 See [Railway Websites, MySQL and MongoDB](websites-and-databases.md) and [GitHub builds, Functions and volumes](service-sources.md). Review the [17.1.0 migration notes](https://github.com/intrepid-developer/aspire-hosting-railway/releases/tag/v17.1.0) before upgrading.
 
 Packages live on [nuget.org](https://www.nuget.org/packages/IntrepidDeveloper.Aspire.Hosting.Railway). Pack also publishes a GitHub Release and GitHub Packages. nuget.org uses Trusted Publishing (OIDC, no stored key). Current version is **17.1.0** (`Directory.Build.props`). Pinned Aspire.Hosting **17.0.1**. Packages target `net10.0` and `net11.0`. AppHosts can use either TFM; this repo's playground is `net11.0`.

@@ -1,0 +1,4 @@
+# Review source Markdown, the renderer and the shared site layout in pull requests.
+site/*.html linguist-generated=true
+site/index.html linguist-generated=false
+site/search.json linguist-generated=true
