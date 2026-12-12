@@ -4,7 +4,7 @@ Versions match `Directory.Build.props`. Packages are on nuget.org (GitHub Packag
 
 ## 17.1.0
 
-Aspire AppHosts can now deploy Railway Websites, GitHub services and Bun Functions without maintaining a container registry. [Explore four working examples](https://intrepid-developer.github.io/aspire-hosting-railway/) and compare each AppHost with its published plan and Railway graph.
+Aspire AppHosts can now deploy Railway Websites, GitHub services and Bun Functions without maintaining a container registry. [Explore four working examples](https://aspire-railway.intrepid-developer.com/) and compare each AppHost with its published plan and Railway graph.
 
 ### What's new
 
