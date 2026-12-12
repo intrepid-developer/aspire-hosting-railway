@@ -9,7 +9,7 @@ namespace Aspire.Hosting.Railway;
 /// Applies a secret-safe <see cref="RailwayPlan"/> to Railway using confirmed GraphQL v2 operations.
 /// The pipeline calls this from <c>deploy-{name}</c>; unit tests inject a fake <see cref="HttpMessageHandler"/>.
 /// </summary>
-public sealed class RailwayGraphQLApplyService
+public sealed partial class RailwayGraphQLApplyService
 {
     private readonly RailwayGraphQLClient _client;
     private readonly RailwayApplyOptions _options;
@@ -51,6 +51,14 @@ public sealed class RailwayGraphQLApplyService
         RailwayServiceComputeSettings.ValidatePlanServices(plan);
         RailwayVolumeBackupSchedule.ValidatePlan(plan);
         RailwayManagedRegion.ValidatePlan(plan);
+
+        foreach (var service in plan.Services.Where(s => s.FunctionSourcePath is not null))
+        {
+            if (!request.FunctionCommands.ContainsKey(service.Name))
+            {
+                throw new InvalidOperationException($"Deploy Function '{service.Name}' through its AppHost to resolve the local source file.");
+            }
+        }
 
         var snapshot = stateManager is not null
             ? await RailwayDeploymentStateStore.LoadAsync(
@@ -110,6 +118,11 @@ public sealed class RailwayGraphQLApplyService
         foreach (var pair in snapshot.CustomDomainIds)
         {
             result.CustomDomainIds[pair.Key] = pair.Value;
+        }
+
+        foreach (var pair in snapshot.VolumeIds)
+        {
+            result.VolumeIds[pair.Key] = pair.Value;
         }
 
         foreach (var pair in snapshot.VolumeInstanceIds)
@@ -176,7 +189,7 @@ public sealed class RailwayGraphQLApplyService
         var knownManagedServiceNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var managed in plan.ManagedServices)
         {
-            if (WasManagedServicePresent(snapshot, managed))
+            if (WasManagedServicePresent(snapshot, managed) || result.TemplateServiceNames.ContainsKey(managed.Name))
             {
                 knownManagedServiceNames.Add(managed.Name);
             }
@@ -202,7 +215,8 @@ public sealed class RailwayGraphQLApplyService
             .ConfigureAwait(false);
         await ApplyComputeServicesAsync(plan, request, result, reportingStep, PersistAsync, cancellationToken)
             .ConfigureAwait(false);
-        await CommitStagedAsync(request, result, reportingStep, cancellationToken).ConfigureAwait(false);
+        // Bucket and registry changes commit their own explicit patches. A
+        // catch-all staged commit would also deploy unrelated dashboard edits.
         await PersistAsync().ConfigureAwait(false);
 
         return result;
@@ -370,6 +384,12 @@ public sealed class RailwayGraphQLApplyService
 
             if (ShouldSkipTemplateDeploy(managed, result))
             {
+                if (managed.RequiresTemplateNameLookup && !result.TemplateServiceNames.ContainsKey(managed.Name))
+                {
+                    throw new InvalidOperationException(
+                        $"No matching Railway service for recorded template '{managed.TemplateCode}'. Check the service name before deploying.");
+                }
+
                 RecordAppliedTemplate(managed, result);
                 var skipTask = await reportingStep.CreateTaskAsync(
                     new MarkdownString($"Template `{managed.TemplateCode}` already applied"),
@@ -408,7 +428,24 @@ public sealed class RailwayGraphQLApplyService
                 await WaitForWorkflowAsync(workflowId, request.Token, cancellationToken).ConfigureAwait(false);
 
                 result.AppliedTemplateCodes.Add(managed.TemplateCode);
-                result.CreatedServiceIds.TryAdd(managed.Name, managed.Name);
+                if (managed.RequiresTemplateNameLookup)
+                {
+                    await EnsureManagedServiceIdAsync(plan, request, result, managed, cancellationToken)
+                        .ConfigureAwait(false);
+                    if (!result.TemplateServiceNames.ContainsKey(managed.Name) ||
+                        !result.ServiceIds.TryGetValue(managed.Name, out var id))
+                    {
+                        throw new InvalidOperationException(
+                            $"Railway completed template '{managed.TemplateCode}' but project did not list a matching service for '{managed.Name}'.");
+                    }
+
+                    result.CreatedServiceIds[managed.Name] = id;
+                }
+                else
+                {
+                    result.CreatedServiceIds.TryAdd(managed.Name, managed.Name);
+                }
+
                 await persistAsync().ConfigureAwait(false);
                 await task.CompleteAsync(
                     new MarkdownString($"Deployed template `{managed.TemplateCode}` via templateDeployV2."),
@@ -428,7 +465,6 @@ public sealed class RailwayGraphQLApplyService
             RailwayGraphQLClient.ThrowIfFailed(statusResponse, "workflowStatus");
 
             var status = statusResponse.Data?.WorkflowStatus?.Status;
-            var error = statusResponse.Data?.WorkflowStatus?.Error;
             if (IsWorkflowSuccess(status))
             {
                 return;
@@ -437,9 +473,7 @@ public sealed class RailwayGraphQLApplyService
             if (IsWorkflowFailure(status))
             {
                 throw new InvalidOperationException(
-                    string.IsNullOrWhiteSpace(error)
-                        ? $"templateDeployV2 workflow '{workflowId}' failed with status '{status}'."
-                        : $"templateDeployV2 workflow '{workflowId}' failed: {error}");
+                    $"templateDeployV2 template workflow failed with status '{status}'. Review workflow '{workflowId}' in Railway.");
             }
 
             if (_options.TimeProvider.GetUtcNow() >= deadline)
@@ -631,8 +665,12 @@ public sealed class RailwayGraphQLApplyService
                 continue;
             }
 
-            if (retryWhileInstanceMissing &&
-                IsBucketInstanceNotFound(credentialsResponse) &&
+            // The instance can be visible before its S3 credentials. In that
+            // window even an adopted bucket needs a retry, never a new patch.
+            var credentialsPending = credentialsResponse.Errors is { Count: > 0 } errors &&
+                errors.All(static error => string.Equals(error.Message, "BucketInstanceCredential not found",
+                    StringComparison.OrdinalIgnoreCase));
+            if ((credentialsPending || (retryWhileInstanceMissing && IsBucketInstanceNotFound(credentialsResponse))) &&
                 _options.TimeProvider.GetUtcNow() < deadline)
             {
                 await Task.Delay(_options.BucketCredentialsPollInterval, _options.TimeProvider, cancellationToken)
@@ -1028,6 +1066,8 @@ public sealed class RailwayGraphQLApplyService
         Func<Task> persistAsync,
         CancellationToken cancellationToken)
     {
+        string? functionImage = null;
+        var pending = new List<(string Name, string Id)>();
         foreach (var service in plan.Services)
         {
             var task = await reportingStep.CreateTaskAsync(
@@ -1035,17 +1075,29 @@ public sealed class RailwayGraphQLApplyService
                 cancellationToken).ConfigureAwait(false);
             await using (task.ConfigureAwait(false))
             {
-                if (!request.ServiceImages.TryGetValue(service.Name, out var image) ||
-                    string.IsNullOrWhiteSpace(image) ||
-                    image.StartsWith('{'))
+                var website = service.WebsiteRepository is not null;
+                string? image = null;
+                if (service.FunctionSourcePath is not null)
                 {
-                    throw new InvalidOperationException(
-                        $"Cannot deploy image-based service '{service.Name}' because no container image was resolved. " +
-                        "Railway has no image registry. Push to GHCR or Docker Hub (IContainerRegistry) first. " +
-                        "Do not use `railway up`.");
+                    image = service.FunctionRuntimeVersion is { } version
+                        ? $"ghcr.io/railwayapp/function-bun:{version}"
+                        : functionImage ??= await GetFunctionImageAsync(request.Token, cancellationToken).ConfigureAwait(false);
+                }
+                else if (service.RequiresImage)
+                {
+                    if (!request.ServiceImages.TryGetValue(service.Name, out image) ||
+                        string.IsNullOrWhiteSpace(image) || image.StartsWith('{'))
+                    {
+                        throw new InvalidOperationException(
+                            $"Cannot deploy image-based service '{service.Name}' because no container image was resolved. " +
+                            "Railway has no image registry. Push to GHCR or Docker Hub (IContainerRegistry) first. " +
+                            "Do not use `railway up`.");
+                    }
+
+                    RailwayImageRegistry.EnsureCanPull(service.Name, image, request.RegistryCredentials);
                 }
 
-                RailwayImageRegistry.EnsureCanPull(service.Name, image, request.RegistryCredentials);
+                var settings = RailwayServiceComputeSettings.CreateUpdateInput(service, image);
 
                 if (!result.ServiceIds.TryGetValue(service.Name, out var serviceId) ||
                     string.IsNullOrWhiteSpace(serviceId))
@@ -1055,7 +1107,10 @@ public sealed class RailwayGraphQLApplyService
                         {
                             ProjectId = result.ProjectId,
                             EnvironmentId = result.EnvironmentId,
-                            Name = service.Name
+                            Name = service.Name,
+                            Kind = website ? "WEBSITE" : null,
+                            Source = service.RequiresImage ? null : settings.Source,
+                            Branch = service.Branch
                         },
                         request.Token,
                         cancellationToken).ConfigureAwait(false);
@@ -1071,8 +1126,24 @@ public sealed class RailwayGraphQLApplyService
                     result.AdoptedRailwayServiceNames.Add(service.Name);
                     await persistAsync().ConfigureAwait(false);
                 }
+                else if (!service.RequiresImage)
+                {
+                    await VerifySourceAsync(service, serviceId, result.EnvironmentId, request.Token, cancellationToken)
+                        .ConfigureAwait(false);
+                }
 
-                if (request.RegistryCredentials is not null)
+                if (service.VolumeMountPath is not null)
+                {
+                    await EnsureVolumeAsync(service, serviceId, request.Token, result, persistAsync, cancellationToken)
+                        .ConfigureAwait(false);
+                }
+
+                if (service.Repository is not null)
+                {
+                    await ConfigureGitHubAsync(service, serviceId, result, request.Token, cancellationToken).ConfigureAwait(false);
+                }
+
+                if (service.RequiresImage && request.RegistryCredentials is not null)
                 {
                     await ApplyRegistryCredentialsAsync(
                         serviceId,
@@ -1082,13 +1153,27 @@ public sealed class RailwayGraphQLApplyService
                         cancellationToken).ConfigureAwait(false);
                 }
 
-                var update = await _client.ServiceInstanceUpdateAsync(
-                    serviceId,
-                    result.EnvironmentId,
-                    RailwayServiceComputeSettings.CreateUpdateInput(service, image),
-                    request.Token,
-                    cancellationToken).ConfigureAwait(false);
-                RailwayGraphQLClient.ThrowIfFailed(update, "serviceInstanceUpdate");
+                if (service.FunctionSourcePath is not null)
+                {
+                    settings.StartCommand = request.FunctionCommands[service.Name];
+                }
+
+                try
+                {
+                    var update = await _client.ServiceInstanceUpdateAsync(
+                        serviceId,
+                        result.EnvironmentId,
+                        settings,
+                        request.Token,
+                        cancellationToken).ConfigureAwait(false);
+                    RailwayGraphQLClient.ThrowIfFailed(update, "serviceInstanceUpdate");
+                }
+                catch (Exception error) when (service.FunctionSourcePath is not null &&
+                    error is HttpRequestException or InvalidOperationException or System.Text.Json.JsonException)
+                {
+                    // Railway can echo GraphQL input in errors. Do not expose encoded source.
+                    throw new InvalidOperationException($"Railway could not update Function '{service.Name}'. Check its runtime and service settings.");
+                }
 
                 var limitsInput = RailwayServiceComputeSettings.CreateLimitsUpdateInput(
                     service,
@@ -1139,28 +1224,30 @@ public sealed class RailwayGraphQLApplyService
                         cancellationToken).ConfigureAwait(false);
                 }
 
-                // serviceInstanceUpdate returns Boolean and is settings /
-                // source.image only. Official docs and Railway staff treat
-                // Deploy as a separate trigger; community confirmation
-                // (2026-02) is that updating source.image does not start a
-                // canvas deployment. Keep DeployV2 — dropping it would leave
-                // compute undeployed. One DeployV2 is the one compute deploy.
-                // Registry credentials stay an EnvironmentConfig patch, not
-                // a deploy. Do not invent a deployments query to second-guess
-                // a Boolean update.
+                // Updating the source and settings is separate from requesting a deployment.
                 var deploy = await _client.ServiceInstanceDeployV2Async(
                     serviceId,
                     result.EnvironmentId,
                     request.Token,
                     cancellationToken).ConfigureAwait(false);
                 RailwayGraphQLClient.ThrowIfFailed(deploy, "serviceInstanceDeployV2");
+                pending.Add((service.Name, deploy.Data.GetProperty("serviceInstanceDeployV2").GetString()!));
                 await persistAsync().ConfigureAwait(false);
 
                 await task.CompleteAsync(
-                    new MarkdownString($"Service `{service.Name}` source.image is `{image}`."),
+                    new MarkdownString(service.Repository is { } repository
+                        ? $"Requested deployment for `{service.Name}` from `{repository}`."
+                        : $"Service `{service.Name}` source.image is `{image}`."),
                     CompletionState.Completed,
                     cancellationToken).ConfigureAwait(false);
             }
+        }
+
+        // Submit the whole graph before waiting. One service may depend on
+        // another service that appears later in the model.
+        if (pending.Count > 0)
+        {
+            await WaitForDeploymentsAsync(pending, request.Token, reportingStep, cancellationToken).ConfigureAwait(false);
         }
     }
 
@@ -1310,9 +1397,10 @@ public sealed class RailwayGraphQLApplyService
                     request.Token,
                     cancellationToken).ConfigureAwait(false);
                 RailwayGraphQLClient.ThrowIfFailed(updated, "customDomainUpdate");
-                return (updated.Data?.CustomDomainUpdate
-                    ?? throw new InvalidOperationException(
-                        $"customDomainUpdate returned no custom domain for '{hostname}'."), false);
+                if (updated.Data?.Succeeded != true)
+                {
+                    throw new InvalidOperationException($"customDomainUpdate failed for '{hostname}'.");
+                }
             }
 
             var queried = await _client.CustomDomainAsync(
@@ -1397,37 +1485,63 @@ public sealed class RailwayGraphQLApplyService
         return string.Join("\n", lines);
     }
 
-    private async Task CommitStagedAsync(
-        RailwayApplyRequest request,
-        RailwayApplyResult result,
+    private async Task WaitForDeploymentsAsync(
+        List<(string Name, string Id)> pending,
+        string token,
         IReportingStep reportingStep,
         CancellationToken cancellationToken)
     {
-        var task = await reportingStep.CreateTaskAsync(
-            "Commit staged Railway environment patches",
-            cancellationToken).ConfigureAwait(false);
+        var deadline = _options.TimeProvider.GetUtcNow() + _options.DeploymentTimeout;
+        var task = await reportingStep.CreateTaskAsync("Check Railway deployments", cancellationToken).ConfigureAwait(false);
         await using (task.ConfigureAwait(false))
         {
-            try
+            while (pending.Count > 0)
             {
-                var commit = await _client.EnvironmentPatchCommitStagedAsync(
-                    result.EnvironmentId,
-                    request.Token,
-                    cancellationToken).ConfigureAwait(false);
-                RailwayGraphQLClient.ThrowIfFailed(commit, "environmentPatchCommitStaged");
-                await task.CompleteAsync(
-                    "Committed staged environment patches.",
-                    CompletionState.Completed,
-                    cancellationToken).ConfigureAwait(false);
+                foreach (var deployment in pending.ToArray())
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    var response = await _client.DeploymentAsync(deployment.Id, token, cancellationToken).ConfigureAwait(false);
+                    RailwayGraphQLClient.ThrowIfFailed(response, "deployment");
+                    var status = response.Data?.Deployment?.Status;
+                    var label = $"Railway service '{deployment.Name}' deployment '{deployment.Id}'";
+                    switch (status)
+                    {
+                        case "SUCCESS" or "SLEEPING":
+                            pending.Remove(deployment);
+                            break;
+                        case "QUEUED" or "INITIALIZING" or "BUILDING" or "DEPLOYING" or "WAITING":
+                            await task.UpdateAsync($"{label} is {status}.", cancellationToken).ConfigureAwait(false);
+                            break;
+                        case "NEEDS_APPROVAL":
+                            throw new InvalidOperationException($"{label} requires approval in Railway ({status}).");
+                        default:
+                            var detail = status is "FAILED" or "CRASHED"
+                                ? await DescribeDeploymentFailureAsync(deployment.Id, token, cancellationToken).ConfigureAwait(false)
+                                : "";
+                            throw new InvalidOperationException(
+                                $"{label} did not succeed ({status ?? "missing status"}).{detail} Check the Railway build and deployment logs.");
+                    }
+                }
+
+                if (pending.Count == 0)
+                {
+                    break;
+                }
+
+                var remaining = deadline - _options.TimeProvider.GetUtcNow();
+                if (remaining <= TimeSpan.Zero)
+                {
+                    throw new TimeoutException("Timed out waiting for Railway deployments: " +
+                        string.Join(", ", pending.Select(item => $"{item.Name} ({item.Id})")));
+                }
+
+                var delay = _options.DeploymentPollInterval;
+                await Task.Delay(delay < remaining ? delay : remaining, _options.TimeProvider, cancellationToken)
+                    .ConfigureAwait(false);
             }
-            catch (InvalidOperationException exception)
-            {
-                result.Warnings.Add(exception.Message);
-                await task.CompleteAsync(
-                    exception.Message,
-                    CompletionState.CompletedWithWarning,
-                    cancellationToken).ConfigureAwait(false);
-            }
+
+            await task.CompleteAsync("Railway deployments confirmed.", CompletionState.Completed, cancellationToken)
+                .ConfigureAwait(false);
         }
     }
 
@@ -1462,7 +1576,7 @@ public sealed class RailwayGraphQLApplyService
         {
             variables[pair.Key] = RailwayReferenceExpressions.RewriteServiceName(
                 pair.Value,
-                result.AdoptedRailwayServiceNames);
+                result.AdoptedRailwayServiceNames, result.TemplateServiceNames);
         }
 
         foreach (var pair in variables.ToArray())
@@ -1493,6 +1607,31 @@ public sealed class RailwayGraphQLApplyService
             RailwayGraphQLClient.ThrowIfFailed(response, "project");
 
             var adoptedServices = AdoptServicesFromProject(plan, result, response.Data?.Project);
+            foreach (var service in plan.Services)
+            {
+                if (result.ServiceIds.ContainsKey(service.Name) &&
+                    !result.AdoptedRailwayServiceNames.Contains(service.Name, StringComparer.OrdinalIgnoreCase))
+                {
+                    throw new InvalidOperationException(
+                        $"Unable to verify the kind of recorded service '{service.Name}' in the current project.");
+                }
+            }
+
+            var target = response.Data?.Project?.Environments?.Edges?
+                .FirstOrDefault(edge => edge.Node?.Id == result.EnvironmentId)?.Node;
+            if (target is null && !result.CreatedEnvironment)
+            {
+                throw new InvalidOperationException(
+                    $"Railway did not return the target environment '{plan.RailwayEnvironmentName}' in this project.");
+            }
+
+            if (target?.UnmergedChangesCount is > 0)
+            {
+                throw new InvalidOperationException(
+                    $"Railway environment '{plan.RailwayEnvironmentName}' has staged changes. " +
+                    "Review and deploy or discard them in Railway before running aspire deploy.");
+            }
+
             var adoptedBuckets = AdoptBucketsFromProject(plan, result, response.Data?.Project);
 
             await task.CompleteAsync(
@@ -1529,13 +1668,44 @@ public sealed class RailwayGraphQLApplyService
                 continue;
             }
 
-            result.ServiceIds[node.Name] = node.Id;
+            var planned = plan.Services.Find(service =>
+                string.Equals(service.Name, node.Name, StringComparison.OrdinalIgnoreCase));
+            if (planned is not null && node.Kind != (planned.WebsiteRepository is null ? null : "WEBSITE"))
+            {
+                throw new InvalidOperationException(
+                    $"Railway service '{node.Name}' has a different service kind. Choose a different name or convert it in Railway first.");
+            }
+
+            if (planned is not null && result.ServiceIds.TryGetValue(node.Name, out var recordedId) && recordedId != node.Id)
+            {
+                throw new InvalidOperationException($"Railway service '{node.Name}' no longer matches its recorded id.");
+            }
+
             result.AdoptedRailwayServiceNames.Add(node.Name);
             adopted++;
 
+            var database = plan.ManagedServices.Find(managed =>
+                managed.RequiresTemplateNameLookup && managed.MatchesServiceName(node.Name));
+            if (database is not null)
+            {
+                if (node.Kind is not null ||
+                    (result.TemplateServiceNames.TryGetValue(database.Name, out var previous) && previous != node.Name) ||
+                    (result.ServiceIds.TryGetValue(database.Name, out var knownId) && knownId != node.Id))
+                {
+                    throw new InvalidOperationException(
+                        $"Railway database '{database.Name}' has conflicting service matches. Check the project and deployment state.");
+                }
+
+                result.TemplateServiceNames[database.Name] = node.Name;
+                result.ServiceIds[database.Name] = node.Id;
+                RecordAppliedTemplate(database, result);
+                continue;
+            }
+
+            result.ServiceIds[node.Name] = node.Id;
             foreach (var managed in plan.ManagedServices)
             {
-                if (!ServiceNameMatches(managed, node.Name))
+                if (!managed.MatchesServiceName(node.Name))
                 {
                     continue;
                 }
@@ -1638,11 +1808,6 @@ public sealed class RailwayGraphQLApplyService
                 string.Equals(name, managed.Name, StringComparison.OrdinalIgnoreCase));
         }
     }
-
-    private static bool ServiceNameMatches(RailwayPlanManagedService managed, string railwayServiceName) =>
-        string.Equals(managed.Name, railwayServiceName, StringComparison.OrdinalIgnoreCase) ||
-        (!string.IsNullOrWhiteSpace(managed.TemplateCode) &&
-         string.Equals(managed.TemplateCode, railwayServiceName, StringComparison.OrdinalIgnoreCase));
 
     private static bool HasServiceId(RailwayApplyResult result, string? name) =>
         !string.IsNullOrWhiteSpace(name) &&

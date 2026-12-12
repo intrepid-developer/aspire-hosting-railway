@@ -81,10 +81,13 @@ public static class RailwayEnvironmentExtensions
 
         builder.AddRailwayInfrastructureCore();
 
-        var resource = new RailwayEnvironmentResource(name);
-        var resourceBuilder = builder.ExecutionContext.IsRunMode
-            ? builder.CreateResourceBuilder(resource)
-            : builder.AddResource(resource);
+        var resource = new RailwayEnvironmentResource(name) { AppHostDirectory = builder.AppHostDirectory };
+        if (builder.ExecutionContext.IsRunMode)
+        {
+            return builder.CreateResourceBuilder(resource);
+        }
+
+        var resourceBuilder = builder.AddResource(resource);
 
         BindAlternateTokenConfiguration(builder);
         resource.TokenParameter = GetOrAddParameterFromConfiguration(
@@ -162,6 +165,11 @@ public static class RailwayEnvironmentExtensions
         this IResourceBuilder<RailwayEnvironmentResource> builder)
     {
         ArgumentNullException.ThrowIfNull(builder);
+
+        if (builder.ApplicationBuilder.ExecutionContext.IsRunMode)
+        {
+            return builder;
+        }
 
         var projectId = GetOrAddParameterFromConfiguration(
             builder.ApplicationBuilder,

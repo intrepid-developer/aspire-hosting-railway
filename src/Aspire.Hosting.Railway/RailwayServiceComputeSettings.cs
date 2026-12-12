@@ -15,64 +15,85 @@ internal static class RailwayServiceComputeSettings
     {
         ArgumentNullException.ThrowIfNull(plan);
 
+        foreach (var managed in plan.ManagedServices)
+        {
+            // Template deployment state is keyed by code. Never collapse two
+            // database resources onto a single volume or an image service.
+            if (managed.RequiresTemplateNameLookup &&
+                (plan.Services.Exists(service => managed.MatchesServiceName(service.Name)) ||
+                 plan.ManagedServices.Exists(other => other != managed &&
+                     (managed.MatchesServiceName(other.Name) || other.MatchesServiceName(managed.Name) ||
+                      other.TemplateCode == managed.TemplateCode))))
+            {
+                throw new InvalidOperationException(
+                    $"Railway template '{managed.TemplateCode}' needs a unique service name and can only be used once per environment.");
+            }
+        }
+
         foreach (var service in plan.Services)
         {
             Validate(service);
+            if ((!service.RequiresImage || service.VolumeMountPath is not null || HasNetworkOrTracing(service)) &&
+                IsManagedService(plan, service.Name))
+            {
+                throw new InvalidOperationException($"Railway service '{service.Name}' conflicts with a managed resource.");
+            }
+
             if (HasReplicaPlacement(service) && IsVolumeBackedManagedService(plan, service.Name))
             {
                 throw new InvalidOperationException(
                     $"Railway service '{service.Name}' is volume-backed and cannot be scaled. " +
                     "Replicas cannot be used with volumes (https://docs.railway.com/volumes/reference). " +
-                    "numReplicas and multiRegionConfig are not sent for PublishAsRailwayPostgres / PublishAsRailwayRedis.");
+                    "Use the region setting on the database publisher for a single instance.");
             }
 
             if (HasResourceLimits(service) && IsManagedService(plan, service.Name))
             {
                 throw new InvalidOperationException(
-                    $"Railway service '{service.Name}' is a managed Postgres, Redis, or bucket and cannot set cpu / memoryGb. " +
-                    "serviceInstanceLimitsUpdate is not sent for PublishAsRailwayPostgres / PublishAsRailwayRedis / buckets.");
+                    $"Railway service '{service.Name}' is a managed database or bucket and cannot set cpu / memoryGb. " +
+                    "serviceInstanceLimitsUpdate is not sent for managed databases or buckets.");
             }
 
             if (HasHealthcheck(service) && IsManagedService(plan, service.Name))
             {
                 throw new InvalidOperationException(
-                    $"Railway service '{service.Name}' is a managed Postgres, Redis, or bucket and cannot set healthcheckPath / healthcheckTimeout. " +
-                    "Those fields are not sent for PublishAsRailwayPostgres / PublishAsRailwayRedis / buckets.");
+                    $"Railway service '{service.Name}' is a managed database or bucket and cannot set healthcheckPath / healthcheckTimeout. " +
+                    "Those fields are not sent for managed databases or buckets.");
             }
 
             if (HasRestartPolicy(service) && IsManagedService(plan, service.Name))
             {
                 throw new InvalidOperationException(
-                    $"Railway service '{service.Name}' is a managed Postgres, Redis, or bucket and cannot set restartPolicyType / restartPolicyMaxRetries. " +
-                    "Those fields are not sent for PublishAsRailwayPostgres / PublishAsRailwayRedis / buckets.");
+                    $"Railway service '{service.Name}' is a managed database or bucket and cannot set restartPolicyType / restartPolicyMaxRetries. " +
+                    "Those fields are not sent for managed databases or buckets.");
             }
 
             if (HasStartOrPreDeployCommand(service) && IsManagedService(plan, service.Name))
             {
                 throw new InvalidOperationException(
-                    $"Railway service '{service.Name}' is a managed Postgres, Redis, or bucket and cannot set startCommand / preDeployCommand. " +
-                    "Those fields are not sent for PublishAsRailwayPostgres / PublishAsRailwayRedis / buckets.");
+                    $"Railway service '{service.Name}' is a managed database or bucket and cannot set startCommand / preDeployCommand. " +
+                    "Those fields are not sent for managed databases or buckets.");
             }
 
             if (HasDeploymentTeardown(service) && IsManagedService(plan, service.Name))
             {
                 throw new InvalidOperationException(
-                    $"Railway service '{service.Name}' is a managed Postgres, Redis, or bucket and cannot set overlapSeconds / drainingSeconds. " +
-                    "Those fields are not sent for PublishAsRailwayPostgres / PublishAsRailwayRedis / buckets.");
+                    $"Railway service '{service.Name}' is a managed database or bucket and cannot set overlapSeconds / drainingSeconds. " +
+                    "Those fields are not sent for managed databases or buckets.");
             }
 
             if (HasCronSchedule(service) && IsManagedService(plan, service.Name))
             {
                 throw new InvalidOperationException(
-                    $"Railway service '{service.Name}' is a managed Postgres, Redis, or bucket and cannot set cronSchedule. " +
-                    "That field is not sent for PublishAsRailwayPostgres / PublishAsRailwayRedis / buckets.");
+                    $"Railway service '{service.Name}' is a managed database or bucket and cannot set cronSchedule. " +
+                    "That field is not sent for managed databases or buckets.");
             }
 
             if (HasCustomDomains(service) && IsManagedService(plan, service.Name))
             {
                 throw new InvalidOperationException(
-                    $"Railway service '{service.Name}' is a managed Postgres, Redis, or bucket and cannot set customDomains. " +
-                    "Custom hostnames are not sent for PublishAsRailwayPostgres / PublishAsRailwayRedis / buckets.");
+                    $"Railway service '{service.Name}' is a managed database or bucket and cannot set customDomains. " +
+                    "Custom hostnames are not sent for managed databases or buckets.");
             }
         }
     }
@@ -83,6 +104,21 @@ internal static class RailwayServiceComputeSettings
     public static void Validate(RailwayPlanService service)
     {
         ArgumentNullException.ThrowIfNull(service);
+
+        ValidateSource(service);
+        if (service.VolumeMountPath is { } mount &&
+            (!mount.StartsWith('/') || mount.Split('/').Skip(1).Any(p => p is "." or ".." || string.IsNullOrWhiteSpace(p)) ||
+             mount.Any(char.IsControl) || mount.Contains('\\') || service.Replicas is > 1 ||
+             service.ReplicaRegions is { Count: > 0 } || service.WebsiteRepository is not null))
+        {
+            throw new InvalidOperationException(
+                $"Railway service '{service.Name}' needs an absolute volume path and one replica in a single region.");
+        }
+
+        if (service.TracingEnabled is false && service.AutoInstrumentationEnabled is true)
+        {
+            throw new InvalidOperationException("Automatic instrumentation requires tracing.");
+        }
 
         if (!string.IsNullOrWhiteSpace(service.Region))
         {
@@ -178,20 +214,106 @@ internal static class RailwayServiceComputeSettings
         }
     }
 
+    private static bool HasNetworkOrTracing(RailwayPlanService service) =>
+        service.TracingEnabled.HasValue || service.AutoInstrumentationEnabled.HasValue || service.IPv6EgressEnabled.HasValue;
+
+    private static void ValidateSource(RailwayPlanService service)
+    {
+        if (service.WebsiteRepository is not null && service.GitHubRepository is not null ||
+            service.Repository is not null && service.FunctionSourcePath is not null ||
+            !service.RequiresImage && service.Image is not null)
+        {
+            throw new InvalidOperationException($"Railway service '{service.Name}' must have only one source.");
+        }
+
+        if (service.FunctionRuntimeVersion is { } version &&
+            (service.FunctionSourcePath is null || version.Split('.') is not [_, _, _] ||
+             version.Split('.').Any(part => part.Length == 0 || !part.All(char.IsAsciiDigit))))
+        {
+            throw new InvalidOperationException("FunctionRuntimeVersion requires a Function source and a numeric major.minor.patch version.");
+        }
+
+        if (service.FunctionSourcePath is { } path)
+        {
+            RailwayFunction.ValidatePath(path);
+            if (HasStartOrPreDeployCommand(service))
+            {
+                throw new InvalidOperationException("Railway Functions manage their own start command and cannot run a pre-deploy command.");
+            }
+        }
+
+        if (service.WebsiteRepository is not null &&
+            (service.TargetPort is not null || service.Serverless is not null || service.DockerfilePath is not null ||
+             HasReplicaPlacement(service) || HasResourceLimits(service) || HasHealthcheck(service) ||
+             HasRestartPolicy(service) || HasStartOrPreDeployCommand(service) || HasNetworkOrTracing(service) ||
+             HasDeploymentTeardown(service) || HasCronSchedule(service)))
+        {
+            throw new InvalidOperationException($"Railway Website '{service.Name}' cannot specify container runtime settings.");
+        }
+
+        if (service.Repository is { } repository)
+        {
+            if (repository.Split('/') is not [var owner, var repo] ||
+                !IsRepositoryPart(owner) || !IsRepositoryPart(repo))
+            {
+                throw new InvalidOperationException(
+                    $"Railway service '{service.Name}' requires a GitHub owner/repo without a URL or credentials.");
+            }
+
+            if (service.AutoDeploy is false && (service.Branch is not null || service.WaitForChecks.HasValue))
+            {
+                throw new InvalidOperationException(
+                    "AutoDeploy = false removes the GitHub trigger. Omit Branch and WaitForChecks or enable automatic deployments.");
+            }
+
+            string?[] values = [service.RootDirectory, service.BuildCommand, service.RailwayConfigFile,
+                service.DockerfilePath, service.Branch];
+            if (values.Any(value => value is not null && (string.IsNullOrWhiteSpace(value) || value.Any(char.IsControl))) ||
+                service.WatchPatterns?.Any(string.IsNullOrWhiteSpace) is true ||
+                service.Branch?.Any(char.IsWhiteSpace) is true)
+            {
+                throw new InvalidOperationException($"Invalid repository settings for Railway service '{service.Name}'.");
+            }
+        }
+        else if (service.RootDirectory is not null || service.BuildCommand is not null || service.Branch is not null ||
+                 service.RailwayConfigFile is not null || service.DockerfilePath is not null ||
+                 service.WatchPatterns is { Count: > 0 } || service.AutoDeploy.HasValue || service.WaitForChecks.HasValue)
+        {
+            throw new InvalidOperationException($"Railway service '{service.Name}' requires a GitHub repository for build settings.");
+        }
+    }
+
+    private static bool IsRepositoryPart(string part) =>
+        part is not ("" or "." or "..") &&
+        part.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.');
+
     /// <summary>
-    /// Builds <c>serviceInstanceUpdate</c> input: always <c>source.image</c>, plus
+    /// Builds <c>serviceInstanceUpdate</c> input for an image or Website, plus
     /// confirmed scale/serverless/region/healthcheck/restart-policy/start-command
     /// /overlap/drain/cron fields when the plan requested them.
     /// </summary>
-    public static ServiceInstanceUpdateInput CreateUpdateInput(RailwayPlanService service, string image)
+    public static ServiceInstanceUpdateInput CreateUpdateInput(RailwayPlanService service, string? image)
     {
         ArgumentNullException.ThrowIfNull(service);
-        ArgumentException.ThrowIfNullOrWhiteSpace(image);
         Validate(service);
+        if (service.Repository is null)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(image);
+        }
 
         var input = new ServiceInstanceUpdateInput
         {
-            Source = new ServiceSourceInput { Image = image }
+            Source = service.Repository is { } repository
+                ? new ServiceSourceInput { Repo = repository }
+                : new ServiceSourceInput { Image = image },
+            RootDirectory = service.RootDirectory,
+            BuildCommand = service.BuildCommand,
+            DockerfilePath = service.DockerfilePath,
+            RailwayConfigFile = service.RailwayConfigFile,
+            WatchPatterns = service.WatchPatterns is { Count: > 0 } ? service.WatchPatterns : null,
+            TracingEnabled = service.TracingEnabled ?? (service.AutoInstrumentationEnabled is true ? true : null),
+            AutoInstrumentationEnabled = service.AutoInstrumentationEnabled,
+            IPv6EgressEnabled = service.IPv6EgressEnabled
         };
 
         if (service.Serverless is { } serverless)

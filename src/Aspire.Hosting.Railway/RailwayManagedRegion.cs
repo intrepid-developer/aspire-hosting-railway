@@ -2,7 +2,7 @@ namespace Aspire.Hosting.Railway;
 
 /// <summary>
 /// Plan-time validation and apply mapping for managed-service regions.
-/// Buckets use Tigris airport codes; official Postgres / Redis templates
+/// Buckets use Tigris airport codes; database templates
 /// use compute <c>Region.region</c> ids. The two sets are never mixed.
 /// </summary>
 internal static class RailwayManagedRegion
@@ -11,7 +11,7 @@ internal static class RailwayManagedRegion
     /// Validates <c>region</c> on managed services. Unset is omitted
     /// (buckets default to <c>iad</c> at apply; templates follow the
     /// project default). Compute ids on buckets and Tigris codes on
-    /// Postgres / Redis fail before GraphQL.
+    /// database templates fail before GraphQL.
     /// </summary>
     internal static void ValidatePlan(RailwayPlan plan)
     {

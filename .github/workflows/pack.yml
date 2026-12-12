@@ -6,7 +6,7 @@ on:
       version:
         description: Package version to publish to GitHub Packages and nuget.org
         required: false
-        default: "17.0.1"
+        default: "17.1.0"
         type: string
   push:
     tags:
@@ -54,11 +54,26 @@ jobs:
           else
             version="${TAG_NAME#v}"
           fi
-          if [ -z "$version" ]; then
-            echo "Package version is empty" >&2
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "Invalid package version" >&2
             exit 1
           fi
           echo "value=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Prepare GitHub release notes
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          awk -v ver="$VERSION" '
+            { sub(/\r$/, "") }
+            $0 == "## " ver { found = 1; next }
+            found && /^## / { exit }
+            found { print }
+          ' CHANGELOG.md > "$RUNNER_TEMP/release-notes.md"
+          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/release-notes.md"; then
+            echo "Add release notes under ## $VERSION in CHANGELOG.md before publishing." >&2
+            exit 1
+          fi
 
       - name: Pack
         run: >
@@ -67,40 +82,29 @@ jobs:
           -p:Version=${{ steps.version.outputs.value }}
           -o artifacts
 
-      - name: Push
+      - name: Check package set
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          shopt -s nullglob
+          packages=(artifacts/*.nupkg)
+          if [[ ${#packages[@]} -ne 7 ]]; then
+            echo "Expected all seven Railway packages" >&2
+            exit 1
+          fi
+          for pkg in "${packages[@]}"; do
+            [[ "$pkg" == artifacts/IntrepidDeveloper.Aspire.*."$VERSION".nupkg ]] || exit 1
+          done
+
+      - name: Push to GitHub Packages
         env:
           NUGET_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          shopt -s nullglob
-          packages=()
           for pkg in artifacts/*.nupkg; do
-            [[ "$pkg" == *.symbols.nupkg ]] && continue
-            packages+=("$pkg")
+            dotnet nuget push "$pkg" \
+              --source https://nuget.pkg.github.com/intrepid-developer/index.json \
+              --api-key "$NUGET_AUTH_TOKEN" --skip-duplicate
           done
-          if [ ${#packages[@]} -eq 0 ]; then
-            echo "No nupkg files to push" >&2
-            exit 1
-          fi
-
-          # gh release create writes a v* tag, which retriggers this workflow.
-          # GitHub Packages returns 409 Conflict for a version that is already
-          # published; treat that as success so a duplicate pack cannot fail
-          # the job, then still ensure the GitHub Release exists.
-          set +e
-          output="$(dotnet nuget push "${packages[@]}" \
-            --source https://nuget.pkg.github.com/intrepid-developer/index.json \
-            --api-key "$NUGET_AUTH_TOKEN" \
-            --skip-duplicate 2>&1)"
-          status=$?
-          set -e
-          printf '%s\n' "$output"
-          if [ "$status" -ne 0 ]; then
-            if printf '%s\n' "$output" | grep -qiE '409|Conflict'; then
-              echo "Version already on GitHub Packages (409 Conflict); continuing."
-            else
-              exit "$status"
-            fi
-          fi
 
       - name: NuGet login
         id: nuget-login
@@ -112,36 +116,11 @@ jobs:
         env:
           NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
         run: |
-          shopt -s nullglob
-          packages=()
           for pkg in artifacts/*.nupkg; do
-            [[ "$pkg" == *.symbols.nupkg ]] && continue
-            packages+=("$pkg")
+            dotnet nuget push "$pkg" \
+              --source https://api.nuget.org/v3/index.json \
+              --api-key "$NUGET_API_KEY" --skip-duplicate
           done
-          if [ ${#packages[@]} -eq 0 ]; then
-            echo "No nupkg files to push" >&2
-            exit 1
-          fi
-
-          # nuget.org returns 409 / already-published for a version that is
-          # already on the feed; --skip-duplicate and an explicit 409 /
-          # already-published fallback treat that as success so a re-pack
-          # of the same version cannot fail the job.
-          set +e
-          output="$(dotnet nuget push "${packages[@]}" \
-            --source https://api.nuget.org/v3/index.json \
-            --api-key "$NUGET_API_KEY" \
-            --skip-duplicate 2>&1)"
-          status=$?
-          set -e
-          printf '%s\n' "$output"
-          if [ "$status" -ne 0 ]; then
-            if printf '%s\n' "$output" | grep -qiE '409|Conflict|already|duplicate'; then
-              echo "Version already on nuget.org; continuing."
-            else
-              exit "$status"
-            fi
-          fi
 
       - name: Create GitHub Release
         env:
@@ -155,27 +134,7 @@ jobs:
             exit 0
           fi
 
-          notes_file="$(mktemp)"
-          {
-            awk -v ver="$VERSION" '
-              { sub(/\r$/, "") }
-              BEGIN { heading = "## " ver }
-              $0 == heading { found = 1 }
-              found && $0 ~ /^## / && $0 != heading { exit }
-              found { print }
-            ' CHANGELOG.md
-            echo
-            echo "Packages are on nuget.org and GitHub Packages: https://nuget.pkg.github.com/intrepid-developer/index.json"
-          } > "$notes_file"
-
-          if ! tr -d '\r' < CHANGELOG.md | grep -Fxq "## ${VERSION}"; then
-            echo "No ## ${VERSION} section in CHANGELOG.md; notes will only mention nuget.org and GitHub Packages." >&2
-          fi
-
-          echo "Release notes:"
-          cat "$notes_file"
-
-          args=(--title "$VERSION" --notes-file "$notes_file" --target "$TARGET")
+          args=(--title "Aspire Hosting for Railway $VERSION" --notes-file "$RUNNER_TEMP/release-notes.md" --target "$TARGET")
           if [[ "$VERSION" == *-* ]]; then
             args+=(--prerelease)
           fi

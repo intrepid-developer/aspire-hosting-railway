@@ -2,23 +2,18 @@ using Aspire.Hosting.Railway;
 
 var builder = DistributedApplication.CreateBuilder(args);
 
-var ghcrUsername = builder.AddParameter("ghcr-username");
-var ghcrPassword = builder.AddParameter("ghcr-password", secret: true);
-var ghcr = builder.AddContainerRegistry("ghcr", "ghcr.io", "intrepid-developer/playground")
-    .WithUsername(ghcrUsername)
-    .WithPassword(ghcrPassword);
-var railway = builder.AddRailwayEnvironment("railway")
-    .WithContainerRegistry(ghcr);
+var railway = builder.AddRailwayEnvironment("railway");
 
-var db = builder.AddPostgres("postgres").PublishAsRailwayPostgres(p =>
-{
-    p.Region = RailwayRegion.EuropeWest4;
-});
-var cache = builder.AddRedis("redis").PublishAsRailwayRedis(r =>
-{
-    r.Region = RailwayRegion.EuropeWest4;
-});
-var uploads = builder.AddRailwayBucket("uploads").WithRegion(RailwayBucketRegion.Ams);
+var region = RailwayRegion.EuropeWest4;
+
+var db = builder.AddPostgres("postgres")
+    .PublishAsRailwayPostgres(p => p.Region = region);
+
+var cache = builder.AddRedis("redis")
+    .PublishAsRailwayRedis(r => r.Region = region);
+
+var uploads = builder.AddRailwayBucket("uploads")
+    .WithRegion(RailwayBucketRegion.Ams);
 
 builder.AddDotnetProject("api", "../Playground.Api/Api.csproj")
     .WithReplicas(2)
@@ -27,10 +22,11 @@ builder.AddDotnetProject("api", "../Playground.Api/Api.csproj")
     .WithReference(cache)
     .WithReference(uploads)
     .WaitFor(db)
+    .WaitFor(cache)
     .WithExternalHttpEndpoints()
     .PublishAsRailwayService(s =>
     {
-        s.Region = RailwayRegion.EuropeWest4;
+        s.Region = region;
         s.Cpu = 1;
         s.MemoryGb = 2;
         s.HealthcheckTimeoutSeconds = 120;
@@ -38,5 +34,13 @@ builder.AddDotnetProject("api", "../Playground.Api/Api.csproj")
         s.RestartPolicyMaxRetries = 10;
         s.CustomDomains.Add("api.example.com");
     });
+
+if (builder.ExecutionContext.IsPublishMode)
+{
+    var registry = builder.AddContainerRegistry("ghcr", "ghcr.io", "example/playground")
+        .WithUsername(builder.AddParameter("ghcr-username"))
+        .WithPassword(builder.AddParameter("ghcr-password", secret: true));
+    railway.WithContainerRegistry(registry);
+}
 
 builder.Build().Run();

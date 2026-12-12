@@ -11,13 +11,14 @@ public class RailwayEnvironmentTests
     public void RunMode_DoesNotAddEnvironmentToModel()
     {
         var builder = TestAppBuilder.CreateRun();
-        builder.AddRailwayEnvironment("railway");
+        builder.AddRailwayEnvironment("railway").AsExisting();
         builder.AddContainer("api", "nginx");
 
         using var app = builder.Build();
         var model = TestAppBuilder.GetModel(app);
 
         Assert.DoesNotContain(model.Resources, resource => resource is RailwayEnvironmentResource);
+        Assert.DoesNotContain(model.Resources, resource => resource is ParameterResource);
     }
 
     [Fact]

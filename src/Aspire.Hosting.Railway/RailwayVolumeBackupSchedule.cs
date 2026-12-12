@@ -74,10 +74,10 @@ internal static class RailwayVolumeBackupSchedule
                 continue;
             }
 
-            if (string.Equals(managed.Kind, "bucket", StringComparison.OrdinalIgnoreCase))
+            if (!string.Equals(managed.Kind, "postgres", StringComparison.OrdinalIgnoreCase))
             {
                 throw new InvalidOperationException(
-                    $"Railway bucket '{managed.Name}' cannot set volumeBackupScheduleKinds. " +
+                    $"Railway {managed.Kind} '{managed.Name}' cannot set volumeBackupScheduleKinds. " +
                     "Volume backup schedules are for official Postgres volumes only.");
             }
 

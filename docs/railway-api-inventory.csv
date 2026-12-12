@@ -1,0 +1,421 @@
+Root,Field,Return type,Arguments,Deprecated,In client
+Query,adminVolumeInstancesForVolume,[VolumeInstance!]!,volumeId: String!,False,False
+Query,agentBootstrap,AgentBootstrap!,id: ID!,False,False
+Query,agentBootstraps,[AgentBootstrap!]!,environmentId: ID!,False,False
+Query,agentUsage,AgentUsageSummary!,workspaceId: String!,False,False
+Query,allPlatformFeatureFlags,[PlatformFeatureFlagStatus!]!,,False,False
+Query,apiToken,ApiTokenContext!,,False,False
+Query,apiTokens,QueryApiTokensConnection!,"after: String, before: String, first: Int, last: Int",False,False
+Query,auditLog,AuditLog!,"id: String!, workspaceId: String!",False,False
+Query,auditLogEventTypeInfo,[AuditLogEventTypeInfo!]!,,False,False
+Query,auditLogs,QueryAuditLogsConnection!,"after: String, before: String, filter: AuditLogFilterInput, first: Int, last: Int, sort: SortOrder, workspaceId: String!",False,False
+Query,botScopeBindings,[BotScopeBindingInfo!]!,,False,False
+Query,bucketInstanceDetails,BucketInstanceDetails,"bucketId: String!, environmentId: String!",False,False
+Query,bucketS3Credentials,[BucketS3CompatibleCredentials!]!,"bucketId: String!, environmentId: String!, projectId: String!",False,True
+Query,buildLogs,[Log!]!,"deploymentId: String!, endDate: DateTime, filter: String, limit: Int, startDate: DateTime",False,False
+Query,canvasViewMergePreview,CanvasViewMergePreview!,"sourceEnvironmentId: String!, targetEnvironmentId: String!",False,False
+Query,changelogBlockImage,String!,id: String!,False,False
+Query,changelogEntries,[ChangelogEntry!]!,"limit: Int, query: String",False,False
+Query,changelogEntry,ChangelogEntry,slug: String!,False,False
+Query,cloudAgent,CloudAgent,"environmentId: ID!, id: ID!",False,False
+Query,cloudAgentConsoleSessions,QueryCloudAgentConsoleSessionsConnection,"after: String, before: String, cloudAgentId: ID!, first: Int, last: Int",False,False
+Query,cloudAgentTask,CloudAgentTaskResult!,"cloudAgentId: String!, sessionId: String!, taskId: String",False,False
+Query,cloudAgentTaskModels,CloudAgentTaskModels!,"environmentId: String!, projectId: String!",False,False
+Query,cloudAgentTasks,CloudAgentTaskPage!,"cloudAgentId: String, cursor: String, environmentId: String!, limit: Int, sessionId: String, status: CloudAgentTaskStatus",False,False
+Query,cloudAgents,[CloudAgent!]!,"archived: Boolean, environmentId: ID!, mine: Boolean",False,False
+Query,complianceAgreements,ComplianceAgreementsInfo!,workspaceId: String!,False,False
+Query,customDomain,CustomDomain!,"id: String!, projectId: String!",False,True
+Query,customDomainAvailable,DomainAvailable!,domain: String!,False,True
+Query,deployment,Deployment!,id: String!,False,True
+Query,deploymentEvents,QueryDeploymentEventsConnection!,"after: String, before: String, first: Int, id: String!, last: Int",False,True
+Query,deploymentInstanceExecutions,QueryDeploymentInstanceExecutionsConnection!,"after: String, before: String, first: Int, input: DeploymentInstanceExecutionListInput!, last: Int",False,False
+Query,deploymentLogs,[Log!]!,"deploymentId: String!, endDate: DateTime, filter: String, limit: Int, startDate: DateTime",False,False
+Query,deploymentSessions,QueryDeploymentSessionsConnection,"after: String, before: String, deploymentId: String!, first: Int, last: Int",False,False
+Query,deploymentSnapshot,DeploymentSnapshot,deploymentId: String!,False,False
+Query,deploymentTriggers,QueryDeploymentTriggersConnection!,"after: String, before: String, environmentId: String!, first: Int, last: Int, projectId: String!, serviceId: String!",False,True
+Query,deployments,QueryDeploymentsConnection!,"after: String, before: String, first: Int, input: DeploymentListInput!, last: Int",False,False
+Query,dnsQueryLogs,[DnsQueryLog!]!,"afterDate: String, afterLimit: Int, anchorDate: String, beforeDate: String, beforeLimit: Int, deploymentInstanceId: String, environmentId: String!, filter: String, serviceId: String",False,False
+Query,domainStatus,DomainWithStatus!,"id: String!, projectId: String!",True,False
+Query,domains,AllDomains!,"environmentId: String!, projectId: String!, serviceId: String!",False,True
+Query,egressGatewayHAPreview,[EgressGateway!]!,"environmentId: String!, serviceId: String!",False,False
+Query,egressGatewayLegacyPreview,[EgressGateway!]!,"environmentId: String!, serviceId: String!",False,False
+Query,egressGateways,[EgressGateway!]!,"environmentId: String!, serviceId: String!",False,False
+Query,environment,Environment!,"id: String!, projectId: String",False,True
+Query,environmentChangeSetApply,ChangeSetApplyResult!,"environmentId: String!, id: String!",False,False
+Query,environmentHasLegacyStaticEgress,Boolean!,environmentId: String!,False,False
+Query,environmentLogs,[Log!]!,"afterDate: String, afterLimit: Int, anchorDate: String, beforeDate: String, beforeLimit: Int, environmentId: String!, filter: String",False,False
+Query,environmentPatch,EnvironmentPatch!,id: String!,False,False
+Query,environmentPatches,QueryEnvironmentPatchesConnection!,"after: String, before: String, environmentId: String!, first: Int, last: Int",False,False
+Query,environmentStagedChanges,EnvironmentPatch!,environmentId: String!,False,False
+Query,environments,QueryEnvironmentsConnection!,"after: String, before: String, first: Int, isEphemeral: Boolean, last: Int, projectId: String!",False,False
+Query,estimatedUsage,[EstimatedUsage!]!,"includeDeleted: Boolean, measurements: [MetricMeasurement!]!, projectId: String, workspaceId: String",False,False
+Query,events,QueryEventsConnection!,"after: String, before: String, environmentId: String, filter: EventFilterInput, first: Int, last: Int, projectId: String!",False,False
+Query,externalWorkspaces,[ExternalWorkspace!]!,projectId: String,False,False
+Query,functionRuntime,FunctionRuntime!,name: FunctionRuntimeName!,False,True
+Query,functionRuntimes,[FunctionRuntime!]!,,False,False
+Query,gitHubRepoAccessAvailable,GitHubAccess!,fullRepoName: String!,False,False
+Query,gitHubSshKeys,[GitHubSshKey!]!,,False,False
+Query,githubIsRepoNameAvailable,Boolean!,fullRepoName: String!,False,False
+Query,githubPRInfo,GitHubPRInfo,"prNumber: Int!, serviceId: String!",False,False
+Query,githubPRInfoResult,GitHubPRInfoResult!,"prNumber: Int!, serviceId: String!",False,False
+Query,githubRepo,GitHubRepoWithoutInstallation!,fullRepoName: String!,False,False
+Query,githubRepoBranches,[GitHubBranch!]!,"owner: String!, repo: String!",False,False
+Query,githubRepos,[GitHubRepo!]!,,False,False
+Query,githubWritableScopes,[String!]!,,False,False
+Query,herokuApps,[HerokuApp!]!,,False,False
+Query,httpDurationMetrics,HttpDurationMetricsResult!,"endDate: DateTime!, environmentId: String!, method: String, path: String, serviceId: String!, startDate: DateTime!, statusCode: Int, stepSeconds: Int",False,False
+Query,httpLogs,[HttpLog!]!,"afterDate: String, afterLimit: Int, anchorDate: String, beforeDate: String, beforeLimit: Int, deploymentId: String!, filter: String, limit: Int",False,False
+Query,httpMetrics,HttpMetricsResult!,"endDate: DateTime!, environmentId: String!, method: String, path: String, serviceId: String!, startDate: DateTime!, statusCode: Int, stepSeconds: Int",False,False
+Query,httpMetricsGroupedByStatus,[HttpMetricsByStatusResult!]!,"endDate: DateTime!, environmentId: String!, method: String, path: String, serviceId: String!, startDate: DateTime!, stepSeconds: Int",False,False
+Query,integrationAuth,IntegrationAuth!,"provider: String!, providerId: String!",False,False
+Query,integrationAuths,QueryIntegrationAuthsConnection!,"after: String, before: String, first: Int, last: Int",False,False
+Query,integrations,QueryIntegrationsConnection!,"after: String, before: String, first: Int, last: Int, projectId: String!",False,False
+Query,inviteCode,InviteCode!,code: String!,False,False
+Query,me,User!,,False,False
+Query,metrics,[MetricsResult!]!,"averagingWindowSeconds: Int, endDate: DateTime, environmentId: String, groupBy: [MetricTag!], includeDeleted: Boolean, measurements: [MetricMeasurement!]!, projectId: String, sampleRateSeconds: Int, serviceId: String, startDate: DateTime!, volumeId: String, volumeInstanceExternalId: String, workspaceId: String",False,False
+Query,myCloudAgents,[CloudAgent!]!,archived: Boolean,False,False
+Query,networkFlowLogs,[NetworkFlowLog!]!,"afterDate: String, afterLimit: Int, anchorDate: String, beforeDate: String, beforeLimit: Int, deploymentInstanceId: String, environmentId: String!, filter: String, serviceId: String",False,False
+Query,notificationDeliveries,QueryNotificationDeliveriesConnection!,"after: String, before: String, filter: NotificationDeliveryFilterInput, first: Int, last: Int",False,False
+Query,notificationDelivery,NotificationDelivery,id: String!,False,False
+Query,notificationRules,[NotificationRule!]!,"projectId: String, workspaceId: String!",False,False
+Query,observabilityDashboards,QueryObservabilityDashboardsConnection!,"after: String, before: String, environmentId: String!, first: Int, last: Int",False,False
+Query,passkeys,QueryPasskeysConnection!,"after: String, before: String, first: Int, last: Int",False,False
+Query,pitrHaClusterReplicationHealth,PitrHaClusterReplicationHealth,"environmentId: String!, rootServiceId: String!",False,False
+Query,pitrHaWorkflowProgress,PitrHaWorkflowProgress,"environmentId: String!, rootServiceId: String!",False,False
+Query,platformStatus,PlatformStatus!,,False,False
+Query,plugin,Plugin!,id: String!,True,False
+Query,pluginLogs,[Log!]!,"endDate: DateTime, environmentId: String!, filter: String, limit: Int, pluginId: String!, startDate: DateTime",True,False
+Query,preferences,Preferences!,token: String,False,False
+Query,privateNetworkEndpoint,PrivateNetworkEndpoint,"environmentId: String!, privateNetworkId: String!, serviceId: String!",False,False
+Query,privateNetworkEndpointNameAvailable,Boolean!,"environmentId: String!, prefix: String!, privateNetworkId: String!",False,False
+Query,privateNetworks,[PrivateNetwork!]!,environmentId: String!,False,False
+Query,project,Project!,id: String!,False,True
+Query,projectCompliance,ProjectComplianceInfo!,projectId: String!,False,False
+Query,projectFavorites,[String!]!,"orderBy: ProjectsOrderBy, workspaceId: String!",False,False
+Query,projectInvitation,PublicProjectInvitation!,code: String!,False,False
+Query,projectInvitations,[ProjectInvitation!]!,id: String!,False,False
+Query,projectInviteCode,InviteCode!,"projectId: String!, role: ProjectRole!",False,False
+Query,projectMembers,[ProjectMember!]!,projectId: String!,False,False
+Query,projectResourceAccess,ProjectResourceAccess!,projectId: String!,False,False
+Query,projectServiceUsage,ProjectServiceUsagePage!,"after: String, endDate: DateTime!, first: Int, includeDeleted: Boolean, measurements: [MetricMeasurement!]!, startDate: DateTime!, workspaceId: String!",False,False
+Query,projectToken,ProjectToken!,,False,False
+Query,projectTokens,QueryProjectTokensConnection!,"after: String, before: String, first: Int, last: Int, projectId: String!",False,False
+Query,projectWorkspaceMembers,ProjectWorkspaceMembersResponse!,projectId: String!,False,False
+Query,projects,QueryProjectsConnection!,"after: String, before: String, first: Int, includeDeleted: Boolean, last: Int, orderBy: ProjectsOrderBy, userId: String, workspaceId: String",False,False
+Query,projectsByIds,[Project!]!,ids: [String!]!,False,False
+Query,publicStats,PublicStats!,,False,False
+Query,railqlQuery,RailqlResult!,"endDate: DateTime, environmentId: String!, histogram: RailqlHistogramInput, query: String!, rows: RailqlRowsInput, startDate: DateTime!, stepSeconds: Int",False,False
+Query,railqlSchema,RailqlSchema!,environmentId: String!,False,False
+Query,railqlValidate,RailqlValidation!,"environmentId: String!, query: String!",False,False
+Query,railwayDomain,RailwayDomain!,id: String!,False,False
+Query,railwayDomainByName,RailwayDomain!,"domain: String!, workspaceId: String!",False,False
+Query,railwayDomainDnsRecords,[RailwayDomainDnsRecord!]!,"domain: String!, workspaceId: String!",False,False
+Query,railwayDomains,[RailwayDomain!]!,"status: RailwayDomainStatus, workspaceId: String!",False,False
+Query,referralInfo,ReferralInfo!,workspaceId: String!,False,False
+Query,regions,[Region!]!,projectId: String,False,True
+Query,resourceAccess,ResourceAccess!,explicitResourceOwner: ExplicitOwnerInput!,False,False
+Query,sandbox,Sandbox,"environmentId: String!, id: String!",False,False
+Query,sandboxCheckpoints,[SandboxCheckpoint!]!,environmentId: String!,False,False
+Query,sandboxSessions,QuerySandboxSessionsConnection,"after: String, before: String, environmentId: String!, first: Int, id: String!, last: Int",False,False
+Query,sandboxTemplateBuild,SandboxTemplateBuild!,"environmentId: String!, id: ID!",False,False
+Query,sandboxes,QuerySandboxesConnection!,"after: String, before: String, environmentId: String!, first: Int, last: Int",False,False
+Query,service,Service!,id: String!,False,False
+Query,serviceDomainAvailable,DomainAvailable!,domain: String!,False,False
+Query,serviceInstance,ServiceInstance!,"environmentId: String!, serviceId: String!",False,True
+Query,serviceInstanceAutoDeployStatus,ServiceInstanceAutoDeployStatus!,"environmentId: String!, projectId: String!, serviceId: String!",False,True
+Query,serviceInstanceIsUpdatable,Boolean!,"environmentId: String!, serviceId: String!",False,False
+Query,serviceInstanceLimitOverride,ServiceInstanceLimit,"environmentId: String!, serviceId: String!",False,False
+Query,serviceInstanceLimits,ServiceInstanceLimit!,"environmentId: String!, serviceId: String!",False,False
+Query,sessions,QuerySessionsConnection!,"after: String, before: String, first: Int, last: Int",False,False
+Query,signal,Signal,"name: String!, owner: String",False,False
+Query,signalChanges,[SignalChange!]!,"limit: Int, name: String!, owner: String",False,False
+Query,signalEvaluate,SignalEvaluation!,"context: JSON!, name: String!, owner: String",False,False
+Query,signals,[Signal!]!,owner: String,False,False
+Query,sshPublicKeys,QuerySshPublicKeysConnection!,"after: String, before: String, first: Int, last: Int, workspaceId: String",False,False
+Query,sshSignupInfo,SSHSignupInfo!,code: String!,False,False
+Query,tcpProxies,[TCPProxy!]!,"environmentId: String!, serviceId: String!",False,False
+Query,team,Team!,id: String!,True,False
+Query,teamTemplates,QueryTeamTemplatesConnection!,"after: String, before: String, first: Int, last: Int, teamId: String!",True,False
+Query,template,Template!,"code: String, id: String, owner: String, repo: String",False,True
+Query,templateMetrics,TemplateMetrics!,id: String!,False,False
+Query,templateSearch,QueryTemplateSearchConnection!,"after: String, before: String, category: String, first: Int, last: Int, query: String!, verified: Boolean",False,False
+Query,templateSourceForProject,Template,projectId: String!,False,False
+Query,templates,QueryTemplatesConnection!,"after: String, before: String, first: Int, last: Int, recommended: Boolean, verified: Boolean",False,False
+Query,templatesCount,Int!,,False,False
+Query,trace,[TraceSpan!]!,"environmentId: String!, maxSpans: Int, traceId: String!",False,False
+Query,traces,[TraceSummary!]!,"endDate: String, environmentId: String!, filter: String, limit: Int, serviceId: String, startDate: String",False,False
+Query,tracingStatus,[ServiceTracingStatus!]!,environmentId: String!,False,False
+Query,trustedDomains,QueryTrustedDomainsConnection!,"after: String, before: String, first: Int, last: Int, workspaceId: String!",False,False
+Query,twoFactorInfo,TwoFactorInfo!,,False,False
+Query,usage,[AggregatedUsage!]!,"endDate: DateTime, groupBy: [MetricTag!], includeDeleted: Boolean, measurements: [MetricMeasurement!]!, projectId: String, startDate: DateTime, workspaceId: String",False,False
+Query,userKickbackEarnings,UserKickbackEarnings!,userId: String!,True,False
+Query,userProfile,UserProfileResponse!,username: String!,False,False
+Query,userTemplates,QueryUserTemplatesConnection!,"after: String, before: String, first: Int, last: Int",True,False
+Query,validateServiceEdgeRules,[EdgeRuleDiagnostic!]!,input: ValidateServiceEdgeRulesInput!,False,False
+Query,variables,EnvironmentVariables!,"environmentId: String!, projectId: String!, serviceId: String, unrendered: Boolean",False,False
+Query,variablesForServiceDeployment,EnvironmentVariables!,"environmentId: String!, projectId: String!, serviceId: String!",False,False
+Query,vercelInfo,VercelInfo!,,False,False
+Query,volumeInstance,VolumeInstance!,id: String!,False,False
+Query,volumeInstanceBackupList,[VolumeInstanceBackup!]!,volumeInstanceId: String!,False,False
+Query,volumeInstanceBackupScheduleList,[VolumeInstanceBackupSchedule!]!,volumeInstanceId: String!,False,True
+Query,workflowStatus,WorkflowResult!,workflowId: String!,False,True
+Query,workspace,Workspace!,workspaceId: String!,False,False
+Query,workspaceByCode,Workspace!,code: String!,False,False
+Query,workspaceIdentityProviders,QueryWorkspaceIdentityProvidersConnection!,"after: String, before: String, first: Int, last: Int, workspaceId: String!",False,False
+Query,workspacePolicy,WorkspacePolicy,workspaceId: String!,False,False
+Query,workspacePolicySelectableDeploySources,[WorkspacePolicySelectableDeploySource!]!,"sourceType: WorkspacePolicyDeploySourceType!, workspaceId: String!",False,False
+Query,workspaceTemplates,QueryWorkspaceTemplatesConnection!,"after: String, before: String, first: Int, last: Int, workspaceId: String!",False,False
+Mutation,agentBootstrapDelete,Boolean!,id: ID!,False,False
+Mutation,agentBootstrapSave,AgentBootstrap!,input: AgentBootstrapSaveInput!,False,False
+Mutation,agentUsageLimitSet,Boolean!,input: AgentUsageLimitSetInput!,False,False
+Mutation,apiTokenCreate,String!,input: ApiTokenCreateInput!,False,False
+Mutation,apiTokenDelete,Boolean!,id: String!,False,False
+Mutation,baseEnvironmentOverride,Boolean!,"id: String!, input: BaseEnvironmentOverrideInput!",False,False
+Mutation,botScopeBindingRemove,Boolean!,id: String!,False,False
+Mutation,bucketCreate,Bucket!,input: BucketCreateInput!,False,True
+Mutation,bucketCredentialsReset,BucketS3CompatibleCredentials!,"bucketId: String!, environmentId: String!, projectId: String!, redeployDependents: Boolean",False,False
+Mutation,bucketUpdate,Bucket!,"id: String!, input: BucketUpdateInput!",False,False
+Mutation,cancelPitrHaWorkflow,Boolean!,"environmentId: String!, rootServiceId: String!",False,False
+Mutation,canvasViewMerge,Boolean!,"sourceEnvironmentId: String!, targetEnvironmentId: String!",False,False
+Mutation,clearPitrHaWorkflowProgress,Boolean!,"environmentId: String!, rootServiceId: String!",False,False
+Mutation,cliAuthEventTrack,Boolean!,input: CliAuthEventTrackInput!,False,False
+Mutation,cliEventTrack,Boolean!,input: CliEventTrackInput!,False,False
+Mutation,cloudAgentArchive,Boolean!,id: ID!,False,False
+Mutation,cloudAgentCreate,CloudAgent!,input: CloudAgentCreateInput!,False,False
+Mutation,cloudAgentDelete,Boolean!,id: ID!,False,False
+Mutation,cloudAgentHarnessToken,String!,"id: ID!, environmentId: String!",False,False
+Mutation,cloudAgentMarkSeen,Boolean!,"cloudAgentId: ID!, sessionId: String",False,False
+Mutation,cloudAgentSleep,CloudAgent!,id: ID!,False,False
+Mutation,cloudAgentStateReport,Boolean!,input: CloudAgentStateReportInput!,False,False
+Mutation,cloudAgentTaskCancel,CloudAgentTaskCancelResult!,taskId: String!,False,False
+Mutation,cloudAgentTaskDispatch,CloudAgentTaskHandle!,input: CloudAgentTaskDispatchInput!,False,False
+Mutation,cloudAgentTaskRecover,CloudAgentTaskResult!,"cloudAgentId: String!, sessionId: String!",False,False
+Mutation,cloudAgentTaskRespond,CloudAgentTaskRespondResult!,input: CloudAgentTaskRespondInput!,False,False
+Mutation,cloudAgentUnarchive,Boolean!,id: ID!,False,False
+Mutation,cloudAgentWake,CloudAgent!,id: ID!,False,False
+Mutation,customDomainCreate,CustomDomain!,input: CustomDomainCreateInput!,False,True
+Mutation,customDomainDelete,Boolean!,id: String!,False,True
+Mutation,customDomainIssueCertificate,Boolean!,id: String!,False,False
+Mutation,customDomainUpdate,Boolean!,"environmentId: String!, id: String!, targetPort: Int",False,True
+Mutation,customerCreateFreePlanSubscription,Boolean!,id: String!,False,False
+Mutation,customerTogglePayoutsToCredits,Boolean!,"customerId: String!, input: customerTogglePayoutsToCreditsInput!",False,False
+Mutation,deploymentApprove,Boolean!,id: String!,False,False
+Mutation,deploymentCancel,Boolean!,id: String!,False,False
+Mutation,deploymentInstanceExecutionCreate,Boolean!,input: DeploymentInstanceExecutionCreateInput!,False,False
+Mutation,deploymentRedeploy,Deployment!,"id: String!, usePreviousImageTag: Boolean",False,False
+Mutation,deploymentRemove,Boolean!,id: String!,False,False
+Mutation,deploymentRestart,Boolean!,id: String!,False,False
+Mutation,deploymentRollback,Boolean!,id: String!,False,False
+Mutation,deploymentStop,Boolean!,id: String!,False,False
+Mutation,deploymentTriggerCreate,DeploymentTrigger!,input: DeploymentTriggerCreateInput!,False,False
+Mutation,deploymentTriggerDelete,Boolean!,id: String!,False,False
+Mutation,deploymentTriggerUpdate,DeploymentTrigger!,"id: String!, input: DeploymentTriggerUpdateInput!",False,True
+Mutation,disablePitrForHaCluster,TemplateDeployPayload!,input: DisablePitrForHaClusterInput!,False,False
+Mutation,disableServiceCdn,Boolean!,input: DisableServiceCdnInput!,False,False
+Mutation,dockerComposeImport,DockerComposeImport!,"environmentId: String!, projectId: String!, skipStagingPatch: Boolean, yaml: String!",False,False
+Mutation,egressGatewayAssociationCreate,[EgressGateway!]!,input: EgressGatewayCreateInput!,False,False
+Mutation,egressGatewayAssociationsClear,Boolean!,input: EgressGatewayServiceTargetInput!,False,False
+Mutation,egressGatewayHAMigrationPreview,EgressMigrationResult!,input: EgressGatewayServiceTargetInput!,False,False
+Mutation,egressGatewayRollbackFromHA,[EgressGateway!]!,input: EgressGatewayServiceTargetInput!,False,False
+Mutation,egressGatewayUpgradeToHA,[EgressGateway!]!,input: EgressGatewayServiceTargetInput!,False,False
+Mutation,emailChangeConfirm,Boolean!,nonce: String!,False,False
+Mutation,emailChangeInitiate,Boolean!,newEmail: String!,False,False
+Mutation,enablePitrForHaCluster,TemplateDeployPayload!,input: EnablePitrForHaClusterInput!,False,False
+Mutation,enableServiceCdn,EdgeConfig!,input: EnableServiceCdnInput!,False,False
+Mutation,environmentApplyChangeSet,ChangeSetApplyResult!,"baseConfigEtag: String, commitMessage: String, environmentId: String!, input: JSON!, waitForCompletion: Boolean",False,False
+Mutation,environmentCreate,Environment!,input: EnvironmentCreateInput!,False,True
+Mutation,environmentDelete,Boolean!,id: String!,False,True
+Mutation,environmentPatchCommit,String!,"commitMessage: String, environmentId: String!, patch: EnvironmentConfig",False,True
+Mutation,environmentPatchCommitStaged,String!,"commitMessage: String, environmentId: String!, skipDeploys: Boolean",False,True
+Mutation,environmentPreviewChangeSet,ChangeSetPreview!,"environmentId: String!, input: JSON!",False,False
+Mutation,environmentRename,Environment!,"id: String!, input: EnvironmentRenameInput!",False,False
+Mutation,environmentStageChanges,EnvironmentPatch!,"environmentId: String!, input: EnvironmentConfig!, merge: Boolean",False,True
+Mutation,environmentTriggersDeploy,Boolean!,input: EnvironmentTriggersDeployInput!,False,False
+Mutation,environmentUnskipService,Boolean!,"environmentId: String!, serviceId: String!",False,False
+Mutation,fairUseAgree,Boolean!,agree: Boolean!,False,False
+Mutation,featureFlagAdd,Boolean!,input: FeatureFlagToggleInput!,False,False
+Mutation,featureFlagRemove,Boolean!,input: FeatureFlagToggleInput!,False,False
+Mutation,generateShellToken,String!,input: ShellTokenInput!,False,False
+Mutation,githubRepoDeploy,String!,input: GitHubRepoDeployInput!,False,False
+Mutation,githubRepoUpdate,Boolean!,input: GitHubRepoUpdateInput!,False,False
+Mutation,herokuImportVariables,Int!,input: HerokuImportVariablesInput!,False,False
+Mutation,integrationCreate,Integration!,input: IntegrationCreateInput!,False,False
+Mutation,integrationDelete,Boolean!,id: String!,False,False
+Mutation,integrationUpdate,Integration!,"id: String!, input: IntegrationUpdateInput!",False,False
+Mutation,inviteCodeUse,Project!,code: String!,False,False
+Mutation,jobApplicationCreate,Boolean!,"input: JobApplicationCreateInput!, resume: Upload!",False,False
+Mutation,loginSessionAuth,Boolean!,input: LoginSessionAuthInput!,False,False
+Mutation,loginSessionCancel,Boolean!,code: String!,False,False
+Mutation,loginSessionConsume,String,code: String!,False,False
+Mutation,loginSessionCreate,String!,,False,False
+Mutation,loginSessionVerify,Boolean!,code: String!,False,False
+Mutation,notificationDeliveriesMarkAsRead,Boolean!,deliveryIds: [String!]!,False,False
+Mutation,notificationRuleCreate,NotificationRule!,input: CreateNotificationRuleInput!,False,False
+Mutation,notificationRuleDelete,Boolean!,id: String!,False,False
+Mutation,notificationRuleUpdate,NotificationRule!,"id: String!, input: UpdateNotificationRuleInput!",False,False
+Mutation,observabilityDashboardCreate,Boolean!,input: ObservabilityDashboardCreateInput!,False,False
+Mutation,observabilityDashboardReset,Boolean!,id: String!,False,False
+Mutation,observabilityDashboardUpdate,Boolean!,"id: String!, input: [ObservabilityDashboardUpdateInput!]!",False,False
+Mutation,passkeyDelete,Boolean!,id: String!,False,False
+Mutation,pluginCreate,Plugin!,input: PluginCreateInput!,True,False
+Mutation,pluginDelete,Boolean!,"environmentId: String, id: String!",True,False
+Mutation,pluginReset,Boolean!,"id: String!, input: ResetPluginInput!",True,False
+Mutation,pluginResetCredentials,String!,"id: String!, input: ResetPluginCredentialsInput!",True,False
+Mutation,pluginRestart,Plugin!,"id: String!, input: PluginRestartInput!",True,False
+Mutation,pluginStart,Boolean!,"id: String!, input: PluginRestartInput!",True,False
+Mutation,pluginUpdate,Plugin!,"id: String!, input: PluginUpdateInput!",True,False
+Mutation,preferencesUpdate,Preferences!,input: PreferencesUpdateData!,False,False
+Mutation,privateNetworkCreateOrGet,PrivateNetwork!,input: PrivateNetworkCreateOrGetInput!,False,False
+Mutation,privateNetworkEndpointCreateOrGet,PrivateNetworkEndpoint!,input: PrivateNetworkEndpointCreateOrGetInput!,False,False
+Mutation,privateNetworkEndpointDelete,Boolean!,id: String!,False,False
+Mutation,privateNetworkEndpointRename,Boolean!,"dnsName: String!, id: String!, privateNetworkId: String!",False,False
+Mutation,privateNetworksForEnvironmentDelete,Boolean!,environmentId: String!,False,False
+Mutation,projectClaim,Project!,"id: String!, workspaceId: String!",False,False
+Mutation,projectCreate,Project!,input: ProjectCreateInput!,False,True
+Mutation,projectDelete,Boolean!,id: String!,False,False
+Mutation,projectFeatureFlagAdd,Boolean!,input: ProjectFeatureFlagToggleInput!,False,False
+Mutation,projectFeatureFlagRemove,Boolean!,input: ProjectFeatureFlagToggleInput!,False,False
+Mutation,projectInvitationAccept,ProjectPermission!,code: String!,False,False
+Mutation,projectInvitationCreate,ProjectInvitation!,"id: String!, input: ProjectInvitee!",False,False
+Mutation,projectInvitationDelete,Boolean!,id: String!,False,False
+Mutation,projectInvitationResend,ProjectInvitation!,id: String!,False,False
+Mutation,projectInviteUser,Boolean!,"id: String!, input: ProjectInviteUserInput!",False,False
+Mutation,projectLeave,Boolean!,id: String!,False,False
+Mutation,projectMemberAdd,ProjectMember!,input: ProjectMemberAddInput!,False,False
+Mutation,projectMemberRemove,[ProjectMember!]!,input: ProjectMemberRemoveInput!,False,False
+Mutation,projectMemberUpdate,ProjectMember!,input: ProjectMemberUpdateInput!,False,False
+Mutation,projectScheduleDelete,Boolean!,id: String!,False,False
+Mutation,projectScheduleDeleteCancel,Boolean!,id: String!,False,False
+Mutation,projectScheduleDeleteForce,Boolean!,id: String!,False,False
+Mutation,projectTokenCreate,String!,input: ProjectTokenCreateInput!,False,False
+Mutation,projectTokenDelete,Boolean!,id: String!,False,False
+Mutation,projectTransfer,Boolean!,"input: ProjectTransferInput!, projectId: String!",False,False
+Mutation,projectTransferConfirm,Boolean!,input: ProjectTransferConfirmInput!,False,False
+Mutation,projectTransferInitiate,Boolean!,input: ProjectTransferInitiateInput!,False,False
+Mutation,projectTransferToTeam,Boolean!,"id: String!, input: ProjectTransferToTeamInput!",True,False
+Mutation,projectUpdate,Project!,"id: String!, input: ProjectUpdateInput!",False,False
+Mutation,providerAuthRemove,Boolean!,id: String!,False,False
+Mutation,purgeServiceCache,Boolean!,input: PurgeServiceCacheInput!,False,False
+Mutation,railwayDomainDnsRecordCreate,RailwayDomainDnsRecord!,input: RailwayDomainDnsRecordCreateInput!,False,False
+Mutation,railwayDomainDnsRecordDelete,Boolean!,input: RailwayDomainDnsRecordDeleteInput!,False,False
+Mutation,railwayDomainDnsRecordUpdate,RailwayDomainDnsRecord!,input: RailwayDomainDnsRecordUpdateInput!,False,False
+Mutation,railwayDomainNameserversSet,RailwayDomainNameservers!,input: RailwayDomainNameserversSetInput!,False,False
+Mutation,railwayDomainUpdate,RailwayDomain!,input: RailwayDomainUpdateInput!,False,False
+Mutation,recoveryCodeGenerate,RecoveryCodes!,,False,False
+Mutation,recoveryCodeValidate,Boolean!,input: RecoveryCodeValidateInput!,False,False
+Mutation,referralInfoUpdate,ReferralInfo!,input: ReferralInfoUpdateInput!,False,False
+Mutation,sandboxCheckpointCreate,SandboxCheckpoint!,"environmentId: String!, name: String!, sandboxId: String!",False,False
+Mutation,sandboxCheckpointDelete,Boolean!,"environmentId: String!, id: ID!",False,False
+Mutation,sandboxCheckpointRename,SandboxCheckpoint!,"environmentId: String!, id: ID!, name: String!",False,False
+Mutation,sandboxCreate,Sandbox!,input: SandboxCreateInput!,False,False
+Mutation,sandboxDestroy,Sandbox,"environmentId: String!, id: String!",False,False
+Mutation,sandboxExec,SandboxExecResult!,"command: String!, environmentId: String!, id: String!, timeoutSec: Int",False,False
+Mutation,sandboxHeartbeat,Sandbox,"environmentId: String!, id: String!",False,False
+Mutation,sandboxTemplateBuild,SandboxTemplateBuild!,"environmentId: String!, input: SandboxTemplateInput!",False,False
+Mutation,serviceConnect,Service!,"id: String!, input: ServiceConnectInput!",False,False
+Mutation,serviceCreate,Service!,input: ServiceCreateInput!,False,True
+Mutation,serviceDelete,Boolean!,"environmentId: String, id: String!",False,True
+Mutation,serviceDisconnect,Service!,id: String!,False,False
+Mutation,serviceDomainCreate,ServiceDomain!,input: ServiceDomainCreateInput!,False,True
+Mutation,serviceDomainDelete,Boolean!,id: String!,False,True
+Mutation,serviceDomainUpdate,Boolean!,input: ServiceDomainUpdateInput!,False,False
+Mutation,serviceDuplicate,Service!,"environmentId: String!, serviceId: String!",True,False
+Mutation,serviceFeatureFlagAdd,Boolean!,input: ServiceFeatureFlagToggleInput!,False,False
+Mutation,serviceFeatureFlagRemove,Boolean!,input: ServiceFeatureFlagToggleInput!,False,False
+Mutation,serviceInstanceAutoDeployUpdate,ServiceInstanceAutoDeployUpdateResult!,input: ServiceInstanceAutoDeployUpdateInput!,False,True
+Mutation,serviceInstanceDeploy,Boolean!,"commitSha: String, environmentId: String!, latestCommit: Boolean, serviceId: String!",False,False
+Mutation,serviceInstanceDeployV2,String!,"commitSha: String, environmentId: String!, serviceId: String!",False,True
+Mutation,serviceInstanceLimitsUpdate,Boolean!,input: ServiceInstanceLimitsUpdateInput!,False,True
+Mutation,serviceInstanceRedeploy,Boolean!,"environmentId: String!, serviceId: String!",False,False
+Mutation,serviceInstanceUpdate,Boolean!,"environmentId: String, input: ServiceInstanceUpdateInput!, serviceId: String!",False,True
+Mutation,serviceInstanceVulnRemediationDismiss,Boolean!,"environmentId: String!, serviceId: String!",False,False
+Mutation,serviceInstanceVulnRemediationPatchNow,String!,"environmentId: String!, serviceId: String!",False,False
+Mutation,serviceRemoveUpstreamUrl,Service!,id: String!,False,False
+Mutation,serviceUpdate,Service!,"id: String!, input: ServiceUpdateInput!",False,False
+Mutation,sessionDelete,Boolean!,id: String!,False,False
+Mutation,setServiceUnderAttackMode,EdgeConfig!,input: SetServiceUnderAttackModeInput!,False,False
+Mutation,setupAgentEventTrack,Boolean!,input: SetupAgentEventTrackInput!,False,False
+Mutation,sharedVariableConfigure,Variable!,input: SharedVariableConfigureInput!,False,False
+Mutation,signalCreate,Signal!,input: SignalCreateInput!,False,False
+Mutation,signalDefaultSet,Signal!,input: SignalDefaultSetInput!,False,False
+Mutation,signalDelete,Signal!,input: SignalDeleteInput!,False,False
+Mutation,signalReplace,Signal!,input: SignalReplaceInput!,False,False
+Mutation,signalRollback,Signal!,input: SignalRollbackInput!,False,False
+Mutation,signalRuleSet,Signal!,input: SignalRuleSetInput!,False,False
+Mutation,signalRuleUnset,Signal!,input: SignalRuleUnsetInput!,False,False
+Mutation,sshPublicKeyCreate,SshPublicKey!,input: SshPublicKeyCreateInput!,False,False
+Mutation,sshPublicKeyDelete,Boolean!,id: String!,False,False
+Mutation,sshSignupApprove,Boolean!,code: String!,False,False
+Mutation,tcpProxyCreate,TCPProxy!,input: TCPProxyCreateInput!,True,False
+Mutation,tcpProxyDelete,Boolean!,id: String!,False,False
+Mutation,templateClone,Template!,input: TemplateCloneInput!,False,False
+Mutation,templateDelete,Boolean!,"id: String!, input: TemplateDeleteInput!",False,False
+Mutation,templateDeploy,TemplateDeployPayload!,input: TemplateDeployInput!,True,False
+Mutation,templateDeployV2,TemplateDeployPayload!,input: TemplateDeployV2Input!,False,True
+Mutation,templateGenerate,Template!,input: TemplateGenerateInput!,False,False
+Mutation,templatePublish,Template!,"id: String!, input: TemplatePublishInput!",False,False
+Mutation,templateRevert,TemplateDeployPayload!,input: TemplateRevertInput!,False,False
+Mutation,templateServiceSourceEject,Boolean!,input: TemplateServiceSourceEjectInput!,False,False
+Mutation,templateUnpublish,Boolean!,id: String!,False,False
+Mutation,templateVolumeUpdate,Template!,"serviceId: String!, sizeMB: Int, templateId: String!, volumeId: String!",False,False
+Mutation,trustedDomainCreate,TrustedDomain!,input: WorkspaceTrustedDomainCreateInput!,False,False
+Mutation,trustedDomainDelete,Boolean!,id: String!,False,False
+Mutation,trustedDomainRetriggerVerification,TrustedDomain,id: String!,False,False
+Mutation,trustedDomainUpdate,TrustedDomain!,input: WorkspaceTrustedDomainUpdateInput!,False,False
+Mutation,twoFactorInfoCreate,RecoveryCodes!,input: TwoFactorInfoCreateInput!,False,False
+Mutation,twoFactorInfoDelete,Boolean!,,False,False
+Mutation,twoFactorInfoSecret,TwoFactorInfoSecret!,,False,False
+Mutation,twoFactorInfoValidate,Boolean!,input: TwoFactorInfoValidateInput!,False,False
+Mutation,updateServiceEdgeConfig,EdgeConfig!,input: UpdateServiceEdgeConfigInput!,False,False
+Mutation,updateServiceEdgeRules,EdgeConfig!,input: UpdateServiceEdgeRulesInput!,False,False
+Mutation,upsertSlackChannel,Boolean!,workspaceId: String!,False,False
+Mutation,usageLimitRemove,Boolean!,input: UsageLimitRemoveInput!,False,False
+Mutation,usageLimitSet,Boolean!,input: UsageLimitSetInput!,False,False
+Mutation,userBetaLeave,Boolean!,,False,False
+Mutation,userDelete,Boolean!,,False,False
+Mutation,userDiscordDisconnect,Boolean!,,False,False
+Mutation,userFlagsRemove,Boolean!,input: UserFlagsRemoveInput!,False,False
+Mutation,userFlagsSet,Boolean!,input: UserFlagsSetInput!,False,False
+Mutation,userProfileUpdate,Boolean!,input: UserProfileUpdateInput!,False,False
+Mutation,userTermsUpdate,User,,False,False
+Mutation,variableCollectionUpsert,Boolean!,input: VariableCollectionUpsertInput!,False,True
+Mutation,variableDelete,Boolean!,input: VariableDeleteInput!,False,False
+Mutation,variableUpsert,Boolean!,input: VariableUpsertInput!,False,False
+Mutation,volumeCreate,Volume!,input: VolumeCreateInput!,False,True
+Mutation,volumeDelete,Boolean!,volumeId: String!,False,False
+Mutation,volumeInstanceBackupCreate,WorkflowId!,"name: String, volumeInstanceId: String!",False,False
+Mutation,volumeInstanceBackupDelete,WorkflowId!,"volumeInstanceBackupId: String!, volumeInstanceId: String!",False,False
+Mutation,volumeInstanceBackupLock,Boolean!,"volumeInstanceBackupId: String!, volumeInstanceId: String!",False,False
+Mutation,volumeInstanceBackupRestore,WorkflowId!,"replicaServiceIds: [String!], volumeInstanceBackupId: String!, volumeInstanceId: String!, wipeServiceIds: [String!]",False,False
+Mutation,volumeInstanceBackupScheduleUpdate,Boolean!,"kinds: [VolumeInstanceBackupScheduleKind!]!, volumeInstanceId: String!",False,True
+Mutation,volumeInstancePITRRestore,WorkflowId!,"newServiceName: String, sourceRepoPath: String, targetTimestamp: DateTime!, volumeInstanceId: String!",False,False
+Mutation,volumeInstanceUpdate,Boolean!,"environmentId: String, input: VolumeInstanceUpdateInput!, volumeId: String!",False,False
+Mutation,volumeUpdate,Volume!,"input: VolumeUpdateInput!, volumeId: String!",False,False
+Mutation,webhookTest,Int!,"payload: String!, url: String!",False,False
+Mutation,workspaceDelete,Boolean!,id: String!,False,False
+Mutation,workspaceInviteCodeCreate,String!,"input: WorkspaceInviteCodeCreateInput!, workspaceId: String!",False,False
+Mutation,workspaceInviteCodeUse,Workspace!,code: String!,False,False
+Mutation,workspaceLeave,Boolean!,id: String!,False,False
+Mutation,workspacePermissionChange,Boolean!,input: WorkspacePermissionChangeInput!,False,False
+Mutation,workspacePolicyDeploySourceAllowlistAdd,WorkspacePolicyDeploySourceAllowlist!,"sourceId: String!, sourceType: WorkspacePolicyDeploySourceType!, workspaceId: String!",False,False
+Mutation,workspacePolicyDeploySourceAllowlistRemove,Boolean!,id: String!,False,False
+Mutation,workspacePolicyItemUpdate,Boolean!,"enabled: Boolean, input: WorkspacePolicyItemUpdateInput, policy: WorkspacePolicyName, workspaceId: String!",False,False
+Mutation,workspaceTwoFactorEnforcementUpdate,Boolean!,"enabled: Boolean!, workspaceId: String!",False,False
+Mutation,workspaceUpdate,Boolean!,"id: String!, input: WorkspaceUpdateInput!",False,False
+Mutation,workspaceUpsertSlackChannel,Boolean!,id: String!,False,False
+Mutation,workspaceUserInvite,Boolean!,"input: WorkspaceUserInviteInput!, workspaceId: String!",False,False
+Mutation,workspaceUserRemove,Boolean!,"input: WorkspaceUserRemoveInput!, workspaceId: String!",False,False
+Subscription,buildLogs,[Log!]!,"deploymentId: String!, filter: String, limit: Int",False,False
+Subscription,deployment,Deployment!,id: String!,False,False
+Subscription,deploymentEvents,DeploymentEvent!,id: String!,False,False
+Subscription,deploymentInstanceExecutions,DeploymentInstanceExecution!,input: DeploymentInstanceExecutionInput!,False,False
+Subscription,deploymentLogs,[Log!]!,"deploymentId: String!, filter: String, limit: Int",False,False
+Subscription,dnsQueryLogs,[DnsQueryLog!]!,"afterDate: String, afterLimit: Int, anchorDate: String, beforeDate: String, beforeLimit: Int, deploymentInstanceId: String, environmentId: String!, filter: String, serviceId: String",False,False
+Subscription,environmentLogs,[Log!]!,"afterDate: String, afterLimit: Int, anchorDate: String, beforeDate: String, beforeLimit: Int, environmentId: String!, filter: String",False,False
+Subscription,environmentStagedPatch,EnvironmentPatch!,environmentId: String!,False,False
+Subscription,httpLogs,[HttpLog!]!,"afterDate: String, afterLimit: Int, anchorDate: String, beforeDate: String, beforeLimit: Int, deploymentId: String!, filter: String",False,False
+Subscription,networkFlowLogs,[NetworkFlowLog!]!,"afterDate: String, afterLimit: Int, anchorDate: String, beforeDate: String, beforeLimit: Int, deploymentInstanceId: String, environmentId: String!, filter: String, serviceId: String",False,False
+Subscription,notificationDeliveryUpdated,NotificationDeliveryUpdate!,,False,False
+Subscription,pluginLogs,[Log!]!,"environmentId: String!, filter: String, limit: Int, pluginId: String!",True,False
+Subscription,railqlRows,RailqlRowsResult!,"environmentId: String!, query: String!, rows: RailqlRowsInput, startDate: DateTime!",False,False
+Subscription,replicationProgress,VolumeReplicationProgressUpdate!,volumeInstanceId: String!,False,False

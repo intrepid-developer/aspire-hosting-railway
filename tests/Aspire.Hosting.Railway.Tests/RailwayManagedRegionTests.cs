@@ -138,7 +138,6 @@ public sealed class RailwayManagedRegionTests
         handler.Enqueue("projectCreate", GraphQLFixtures.ProjectCreate);
         GraphQLFixtures.EnqueueBucketCreateAndProvision(handler);
         handler.Enqueue("bucketS3Credentials", GraphQLFixtures.BucketCredentials);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
 
         var plan = GraphQLFixtures.CreatePlan(includeApi: false, includeBucket: true);
         Assert.Null(plan.ManagedServices[0].Region);
@@ -162,7 +161,6 @@ public sealed class RailwayManagedRegionTests
         handler.Enqueue("projectCreate", GraphQLFixtures.ProjectCreate);
         GraphQLFixtures.EnqueueBucketCreateAndProvision(handler);
         handler.Enqueue("bucketS3Credentials", GraphQLFixtures.BucketCredentials);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
 
         var plan = GraphQLFixtures.CreatePlan(includeApi: false, includeBucket: true);
         plan.ManagedServices[0].Region = "ams";
@@ -188,7 +186,6 @@ public sealed class RailwayManagedRegionTests
         var handler = new ScriptedGraphQLHandler();
         handler.Enqueue("project", GraphQLFixtures.ProjectWithExistingBucket);
         handler.Enqueue("bucketS3Credentials", GraphQLFixtures.BucketCredentials);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
 
         var plan = GraphQLFixtures.CreatePlan(adoptExisting: true, includeApi: false, includeBucket: true);
         plan.ManagedServices[0].Region = "ams";
@@ -214,7 +211,6 @@ public sealed class RailwayManagedRegionTests
         var handler = new ScriptedGraphQLHandler();
         handler.Enqueue("project", GraphQLFixtures.ProjectWithExistingCanvas);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
 
         var plan = GraphQLFixtures.CreatePlan(adoptExisting: true, includeApi: false, includePostgres: true);
         plan.ManagedServices[0].Region = "europe-west4-drams3a";
@@ -252,7 +248,6 @@ public sealed class RailwayManagedRegionTests
         handler.Enqueue("workflowStatus", GraphQLFixtures.WorkflowComplete);
         handler.Enqueue("project", GraphQLFixtures.ProjectQuery((GraphQLFixtures.RedisServiceId, "redis")));
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
 
         var plan = GraphQLFixtures.CreatePlan(includeApi: false, includeRedis: true);
         plan.ManagedServices[0].Region = "europe-west4-drams3a";
@@ -294,7 +289,6 @@ public sealed class RailwayManagedRegionTests
             GraphQLFixtures.VolumeInstanceBackupScheduleList(
                 (GraphQLFixtures.DailyScheduleId, "DAILY"),
                 (GraphQLFixtures.WeeklyScheduleId, "WEEKLY")));
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
 
         var plan = GraphQLFixtures.CreatePlan(adoptExisting: true, includeApi: false, includePostgres: true);
         plan.ManagedServices[0].Region = "europe-west4-drams3a";
@@ -329,7 +323,6 @@ public sealed class RailwayManagedRegionTests
         var firstHandler = new ScriptedGraphQLHandler();
         firstHandler.Enqueue("project", GraphQLFixtures.ProjectWithExistingCanvas);
         firstHandler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
-        firstHandler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
 
         var plan = GraphQLFixtures.CreatePlan(adoptExisting: true, includeApi: false, includePostgres: true);
         plan.ManagedServices[0].Region = "europe-west4-drams3a";
@@ -349,7 +342,6 @@ public sealed class RailwayManagedRegionTests
 
         var secondHandler = new ScriptedGraphQLHandler();
         secondHandler.Enqueue("project", GraphQLFixtures.ProjectWithExistingCanvas);
-        secondHandler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
 
         await GraphQLFixtures.CreateApplyService(secondHandler).ApplyAsync(
             plan,

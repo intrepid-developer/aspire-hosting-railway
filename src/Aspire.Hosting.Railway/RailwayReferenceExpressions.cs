@@ -83,7 +83,7 @@ public static class RailwayReferenceExpressions
     /// <summary>
     /// Returns a keyword-form Railway expression when
     /// <paramref name="kind"/> or <paramref name="privateReferenceVariable"/>
-    /// identifies official Postgres or Redis.
+    /// identifies a database with a .NET keyword format.
     /// </summary>
     internal static bool TryKeywordConnectionString(
         string? kind,
@@ -100,6 +100,17 @@ public static class RailwayReferenceExpressions
         if (IsRedisReference(kind, privateReferenceVariable))
         {
             expression = StackExchangeRedisKeyword(serviceName);
+            return true;
+        }
+
+        if (string.Equals(kind, "mysql", StringComparison.OrdinalIgnoreCase))
+        {
+            expression = string.Concat(
+                "Server=", PrivateServiceVariable(serviceName, "MYSQLHOST"),
+                ";Port=", PrivateServiceVariable(serviceName, "MYSQLPORT"),
+                ";User ID=", PrivateServiceVariable(serviceName, "MYSQLUSER"),
+                ";Password=", PrivateServiceVariable(serviceName, "MYSQLPASSWORD"),
+                ";Database=", PrivateServiceVariable(serviceName, "MYSQLDATABASE"));
             return true;
         }
 
@@ -121,7 +132,13 @@ public static class RailwayReferenceExpressions
     /// (for example <c>postgres</c> vs <c>Postgres</c>). Works for a single
     /// reference and for composed keyword strings.
     /// </summary>
-    public static string RewriteServiceName(string expression, IEnumerable<string> railwayServiceNames)
+    public static string RewriteServiceName(string expression, IEnumerable<string> railwayServiceNames) =>
+        RewriteServiceName(expression, railwayServiceNames, null);
+
+    internal static string RewriteServiceName(
+        string expression,
+        IEnumerable<string> railwayServiceNames,
+        IReadOnlyDictionary<string, string>? aliases)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(expression);
         ArgumentNullException.ThrowIfNull(railwayServiceNames);
@@ -165,7 +182,7 @@ public static class RailwayReferenceExpressions
 
             var serviceName = inner[..separator];
             var variableName = inner[(separator + 1)..];
-            var match = names.FirstOrDefault(name =>
+            var match = aliases?.GetValueOrDefault(serviceName) ?? names.FirstOrDefault(name =>
                 string.Equals(name, serviceName, StringComparison.OrdinalIgnoreCase));
             if (!string.IsNullOrWhiteSpace(match) &&
                 !string.Equals(match, serviceName, StringComparison.Ordinal))

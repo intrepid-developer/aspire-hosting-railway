@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageId>IntrepidDeveloper.Aspire.Hosting.Railway.MongoDB</PackageId>
+    <Description>Publish official Aspire MongoDB resources as Railway-managed MongoDB on deploy.</Description>
+    <RootNamespace>Aspire.Hosting.Railway.MongoDB</RootNamespace>
+    <NoWarn>$(NoWarn);ASPIREPIPELINES001;ASPIRECOMPUTE002</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.MongoDB" />
+    <ProjectReference Include="..\Aspire.Hosting.Railway\Aspire.Hosting.Railway.csproj" />
+  </ItemGroup>
+</Project>

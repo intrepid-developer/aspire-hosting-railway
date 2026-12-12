@@ -181,8 +181,7 @@ public class RailwayConnectionStringFormatTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var builder = TestAppBuilder.CreatePublish();
         var railway = builder.AddRailwayEnvironment("railway");
@@ -219,8 +218,7 @@ public class RailwayConnectionStringFormatTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var builder = TestAppBuilder.CreatePublish();
         var railway = builder.AddRailwayEnvironment("railway");
@@ -255,8 +253,7 @@ public class RailwayConnectionStringFormatTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
 
         var builder = TestAppBuilder.CreatePublish();
         var railway = builder.AddRailwayEnvironment("railway");

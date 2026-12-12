@@ -2,6 +2,31 @@
 
 Versions match `Directory.Build.props`. Packages are on nuget.org (GitHub Packages is still published). This file starts at **0.1.0-preview.11**. Earlier previews are not listed here. AppHost mapping: [docs/publish-and-deploy.md](docs/publish-and-deploy.md). Confirmed GraphQL operations: [docs/graphql.md](docs/graphql.md).
 
+## 17.1.0
+
+Aspire AppHosts can now deploy Railway Websites, GitHub services and Bun Functions without maintaining a container registry. [Explore four working examples](https://intrepid-developer.github.io/aspire-hosting-railway/) and compare each AppHost with its published plan and Railway graph.
+
+### What's new
+
+- Publish official Aspire `AddMySql` and `AddMongoDB` resources with the new [MySql](https://www.nuget.org/packages/IntrepidDeveloper.Aspire.Hosting.Railway.MySql/17.1.0) and [MongoDB](https://www.nuget.org/packages/IntrepidDeveloper.Aspire.Hosting.Railway.MongoDB/17.1.0) packages. Use `WithReference` to supply private connection strings.
+- Deploy [Railway Websites](https://github.com/intrepid-developer/aspire-hosting-railway/blob/v17.1.0/docs/websites-and-databases.md) from GitHub. Configure branches, checks, watch paths, Dockerfiles and automatic deployments for repository builds.
+- Deploy [Bun Functions and persistent volumes](https://github.com/intrepid-developer/aspire-hosting-railway/blob/v17.1.0/docs/service-sources.md) with `PublishAsRailwayService` and Aspire's `WithVolume`. Configure tracing and outbound IPv6. Pin `FunctionRuntimeVersion` if Railway denies runtime discovery. Automatic instrumentation requires Railway project support.
+- Track deployment outcomes, page through project resources, retry pending bucket credentials and keep sensitive API inputs out of failure messages. See the [GraphQL audit and live test results](https://github.com/intrepid-developer/aspire-hosting-railway/blob/v17.1.0/docs/railway-api-audit.md).
+
+### Upgrading from 17.0.1
+
+The five existing packages retain their public API signatures. Update all IntrepidDeveloper Railway packages together to **17.1.0**. Keep Aspire at **17.0.1**. Both .NET 10 and .NET 11 are supported. The storage client now depends on AWSSDK.S3 4.1.4.1. Update older direct pins.
+
+### Breaking behavior changes
+
+- **Deployments wait for Railway.** Allow time for builds and health checks in CI. A failed deployment, missing result, required approval or timeout fails the step. The default polling timeout is 15 minutes. Inspect Railway before retrying because an in-flight deployment can continue.
+- **Resolve staged changes first.** Apply stops if the target has pending dashboard changes. Review and commit or discard them in Railway. Check the recorded environment and service identities if adoption or destroy stops. Destroy preserves manually added services.
+- **Review existing mounts.** Aspire volume declarations now provision persistent storage. Use one writable volume on a single replica. Remove local-only bind mounts, read-only mounts and shared volumes from the published model.
+- **Local runs skip Railway deployment parameters.** Declare your own application parameters if local code relied on the provider registering these during `aspire run`.
+- **Direct GraphQL callers** should read `CustomDomainUpdateData.Succeeded` and query `customDomain` for DNS details. The retained `CustomDomainUpdate` property is no longer populated. Railway returns a Boolean for the update.
+
+[Full comparison with 17.0.1](https://github.com/intrepid-developer/aspire-hosting-railway/compare/v17.0.1...v17.1.0)
+
 ## 17.0.1
 
 - Retarget to Aspire.Hosting **17.0.1**. First package on the Aspire 17.0.1 line. NuGet IDs and the public Railway AppHost surface (`AddRailwayEnvironment`, `PublishAsRailway*`, `AddRailwayBucket`, `AddRailwayBucketClient`) are unchanged. GraphQL operations are unchanged.

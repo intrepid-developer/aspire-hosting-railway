@@ -3,7 +3,7 @@ using Aspire.Hosting.ApplicationModel;
 namespace Aspire.Hosting.Railway;
 
 /// <summary>
-/// Chooses Npgsql / StackExchange.Redis keyword connection strings for
+/// Chooses Npgsql, MySqlConnector or StackExchange.Redis connection strings for
 /// .NET project consumers, and Railway URI variables for containers and
 /// other <c>DATABASE_URL</c> / <c>REDIS_URL</c> processes.
 /// </summary>

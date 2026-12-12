@@ -1,3 +1,5 @@
+using System.Text.Json.Nodes;
+
 using Aspire.Hosting.ApplicationModel;
 using Aspire.Hosting.Pipelines;
 using Aspire.Hosting.Railway;
@@ -10,6 +12,65 @@ namespace Aspire.Hosting.Railway.Tests;
 
 public class RailwayGraphQLDestroyTests
 {
+    [Fact]
+    public async Task Destroy_ProjectOwnershipDoesNotIncludeAdoptedDatabasesOrWebsites()
+    {
+        var handler = new ScriptedGraphQLHandler();
+        handler.Enqueue("project", GraphQLFixtures.ProjectQuery((GraphQLFixtures.ApiServiceId, "api"), ("db_placeholder", "MongoDB")));
+        var state = new MemoryDeploymentStateManager();
+        await SeedStateAsync(state, "production", createdProject: true, createdEnvironment: false, createdServices: false);
+        var plan = GraphQLFixtures.CreatePlan(includeApi: false);
+        plan.Services.Add(new() { Name = "api", WebsiteRepository = "example/site" });
+        plan.ManagedServices.Add(new() { Name = "mongodb", Kind = "mongo", TemplateCode = "mongo" });
+        await GraphQLFixtures.CreateDestroyService(handler).DestroyAsync(
+            plan, GraphQLFixtures.CreateDestroyRequest(), new RecordingReportingStep(), state);
+
+        Assert.Equal(["project"], handler.Operations);
+    }
+
+    [Fact]
+    public async Task Destroy_ProtectsSharedServiceWhenSecondEnvironmentIsOnAnotherPage()
+    {
+        var handler = new ScriptedGraphQLHandler();
+        var canvas = JsonNode.Parse(GraphQLFixtures.ProjectWithApi)!;
+        canvas["data"]!["project"]!["environments"]!["pageInfo"] =
+            new JsonObject { ["hasNextPage"] = true, ["endCursor"] = "env_cursor" };
+        handler.Enqueue("project", canvas.ToJsonString());
+        handler.Enqueue("project", """
+            {"data":{"project":{"environments":{
+              "edges":[{"node":{"id":"staging_placeholder","name":"staging"}}],
+              "pageInfo":{"hasNextPage":false}
+            }}}}
+            """);
+        handler.Enqueue("domains", GraphQLFixtures.DomainsEmpty);
+        var state = new MemoryDeploymentStateManager();
+        await SeedStateAsync(state, "production", createdProject: true, createdEnvironment: false, createdServices: true);
+
+        var result = await GraphQLFixtures.CreateDestroyService(handler).DestroyAsync(
+            GraphQLFixtures.CreatePlan(), GraphQLFixtures.CreateDestroyRequest(), new RecordingReportingStep(), state);
+
+        Assert.Equal(2, handler.Count("project"));
+        Assert.Equal(0, handler.Count("serviceDelete"));
+        Assert.Contains(result.Skipped, item => item.Contains("other Railway environments", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Destroy_StopsIfEnvironmentWasRecreatedWithTheSameName()
+    {
+        var handler = new ScriptedGraphQLHandler();
+        handler.Enqueue("project", GraphQLFixtures.ProjectCanvas(
+            [(GraphQLFixtures.ApiServiceId, "api")], environments: [("replacement_placeholder", "production")]));
+        var state = new MemoryDeploymentStateManager();
+        await SeedStateAsync(state, "production", createdProject: true, createdEnvironment: true, createdServices: true);
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            GraphQLFixtures.CreateDestroyService(handler).DestroyAsync(
+                GraphQLFixtures.CreatePlan(), GraphQLFixtures.CreateDestroyRequest(), new RecordingReportingStep(), state));
+
+        Assert.Contains("absent", error.Message);
+        Assert.Equal(["project"], handler.Operations);
+    }
+
     [Fact]
     public async Task Destroy_AdoptedResources_AreSkipped()
     {
@@ -256,8 +317,7 @@ public class RailwayGraphQLDestroyTests
         GraphQLFixtures.EnqueueRegistryCredentials(applyHandler);
         applyHandler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         applyHandler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        applyHandler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        applyHandler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(applyHandler);
 
         var destroyHandler = new ScriptedGraphQLHandler();
         destroyHandler.Enqueue("project", GraphQLFixtures.ProjectWithApi);

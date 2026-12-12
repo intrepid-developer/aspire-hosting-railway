@@ -40,6 +40,57 @@ public sealed class RailwayServiceResource : Resource, IResourceWithParent<Railw
     public string RailwayServiceName { get; set; }
 
     /// <summary>
+    /// Gets or sets a GitHub repository in owner/repo form. This opts into a Railway
+    /// Website built from GitHub. Requires WithExternalHttpEndpoints(). Railway
+    /// detects static output or a server from the build on every deployment.
+    /// </summary>
+    public string? WebsiteRepository { get; set; }
+
+    /// <summary>GitHub owner/repo for an ordinary Railway service built from source.</summary>
+    public string? GitHubRepository { get; set; }
+
+    /// <summary>Single Railway Function TypeScript file relative to the AppHost directory.</summary>
+    public string? FunctionSourcePath { get; set; }
+
+    /// <summary>Optional numeric Bun runtime version. Omit to query Railway for the latest image.</summary>
+    public string? FunctionRuntimeVersion { get; set; }
+
+    /// <summary>Git branch to deploy from the repository.</summary>
+    public string? Branch { get; set; }
+
+    /// <summary>Wait for GitHub checks on the matching deployment trigger.</summary>
+    public bool? WaitForChecks { get; set; }
+
+    /// <summary>Set automatic GitHub deployment. Omit Branch and WaitForChecks when disabling it.</summary>
+    public bool? AutoDeploy { get; set; }
+
+    /// <summary>Repository path to the Railway configuration file.</summary>
+    public string? RailwayConfigFile { get; set; }
+
+    /// <summary>Repository path to the Dockerfile used for a service build.</summary>
+    public string? DockerfilePath { get; set; }
+
+    /// <summary>Enable or disable Railway tracing for the service.</summary>
+    public bool? TracingEnabled { get; set; }
+
+    /// <summary>Enable or disable Railway automatic instrumentation.</summary>
+    public bool? AutoInstrumentationEnabled { get; set; }
+
+    /// <summary>Enable or disable outbound IPv6 connections.</summary>
+    public bool? IPv6EgressEnabled { get; set; }
+
+    /// <summary>GitHub paths that trigger builds. Leave empty to preserve Railway settings.</summary>
+    public List<string> WatchPatterns { get; } = [];
+
+    internal bool RequiresImage => WebsiteRepository is null && GitHubRepository is null && FunctionSourcePath is null;
+
+    /// <summary>Gets or sets the optional root directory for a GitHub build in a monorepo.</summary>
+    public string? RootDirectory { get; set; }
+
+    /// <summary>Gets or sets the repository build command. Published verbatim, so omit secrets.</summary>
+    public string? BuildCommand { get; set; }
+
+    /// <summary>
     /// Gets or sets an optional Railway region for this service.
     /// </summary>
     /// <remarks>

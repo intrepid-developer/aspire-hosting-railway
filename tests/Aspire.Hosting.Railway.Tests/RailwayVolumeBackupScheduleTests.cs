@@ -488,8 +488,7 @@ public sealed class RailwayVolumeBackupScheduleTests
         GraphQLFixtures.EnqueueRegistryCredentials(handler);
         handler.Enqueue("serviceInstanceUpdate", GraphQLFixtures.ScalarSuccess);
         handler.Enqueue("variableCollectionUpsert", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("serviceInstanceDeployV2", GraphQLFixtures.ScalarSuccess);
-        handler.Enqueue("environmentPatchCommitStaged", GraphQLFixtures.ScalarSuccess);
+        GraphQLFixtures.EnqueueSuccessfulDeployment(handler);
     }
 
     private sealed class RecordingHandler(string responseJson) : HttpMessageHandler

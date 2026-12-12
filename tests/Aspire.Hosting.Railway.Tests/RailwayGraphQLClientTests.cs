@@ -713,6 +713,40 @@ public class RailwayGraphQLClientTests
         Assert.False(input.TryGetProperty("vCPUs", out _));
     }
 
+    [Theory]
+    [InlineData("serviceInstanceUpdate", "Auto-instrumentation is not available in this project.", "AutoInstrumentationEnabled")]
+    [InlineData("functionRuntime", "Not Authorized", "FunctionRuntimeVersion")]
+    public void ThrowIfFailed_ReportsUnavailableFeature(string operation, string message, string setting)
+    {
+        var envelope = new RailwayGraphQLResponse<object> { Errors = [new() { Message = message }] };
+        var error = Assert.Throws<InvalidOperationException>(() =>
+            RailwayGraphQLClient.ThrowIfFailed(envelope, operation));
+        Assert.Contains(setting, error.Message);
+    }
+
+    [Theory]
+    [InlineData("environmentStageChanges")]
+    [InlineData("environmentPatchCommit")]
+    [InlineData("variableCollectionUpsert")]
+    [InlineData("serviceInstanceUpdate")]
+    [InlineData("templateDeployV2")]
+    [InlineData("bucketS3Credentials")]
+    public async Task DeploymentFailures_DoNotEchoSensitiveValues(string operation)
+    {
+        const string response = """{"errors":[{"message":"Invalid variable: private-value"}]}""";
+        var client = new RailwayGraphQLClient(new HttpClient(new RecordingHandler(response, HttpStatusCode.BadRequest)));
+        var request = new RailwayGraphQLRequest { Query = RailwayGraphQLOperations.Project, OperationName = operation };
+        var transport = await Assert.ThrowsAsync<HttpRequestException>(() =>
+            client.SendAsync<object>(request, "placeholder-token"));
+        Assert.DoesNotContain("private-value", transport.ToString());
+
+        var envelope = new RailwayGraphQLResponse<object> { Errors = [new() { Message = "private-value" }] };
+        var graphql = Assert.Throws<InvalidOperationException>(() =>
+            RailwayGraphQLClient.ThrowIfFailed(envelope, operation));
+        Assert.Contains(operation, graphql.Message);
+        Assert.DoesNotContain("private-value", graphql.ToString());
+    }
+
     [Fact]
     public async Task SendAsync_Http400_SurfacesRailwayErrorText()
     {

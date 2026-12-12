@@ -5,9 +5,28 @@
 
 Aspire 17.0.1 hosting so `aspire publish`, `aspire deploy`, and `aspire destroy` can target [Railway](https://railway.com). Local `aspire run` stays the normal Aspire model and never needs a Railway token.
 
+## Try the examples
+
+[Run the four sample AppHosts](samples/README.md) or explore the [interactive Railway graph](https://intrepid-developer.github.io/aspire-hosting-railway/). Select a service to compare the C# declaration, the generated `railway-plan.json` and the GraphQL operation it uses. To open the explorer locally with .NET 11, Aspire CLI 17.0.1 and Python 3, run the following command and select **site** in the Aspire dashboard.
+
+```sh
+aspire run --apphost samples/Website.AppHost/Website.AppHost.csproj
+```
+
+| Sample | Resources |
+| --- | --- |
+| [Website](samples/Website.AppHost/AppHost.cs) | The explorer itself as a GitHub-backed Railway Website |
+| [Databases](samples/Databases.AppHost/AppHost.cs) | An ASP.NET Core API with MySQL and MongoDB health checks |
+| [Functions](samples/Functions.AppHost/AppHost.cs) | A Bun counter with a persistent Railway volume |
+| [Playground](samples/Playground.AppHost/AppHost.cs) | A replicated API with PostgreSQL, Redis and S3-compatible storage |
+
+[![AppHost code and the corresponding Railway graph with PostgreSQL selected](docs/example-explorer.jpg)](samples/README.md)
+
 ## Status
 
-Packages are on [nuget.org](https://www.nuget.org/packages/IntrepidDeveloper.Aspire.Hosting.Railway) and [GitHub Packages](https://nuget.pkg.github.com/intrepid-developer/index.json). Pack also publishes a GitHub Release. nuget.org uses Trusted Publishing (OIDC, no stored key). Current version: **17.0.1** (from `Directory.Build.props`). MIT. Pinned to Aspire.Hosting **17.0.1** / `net10.0` and `net11.0`. See [CHANGELOG.md](CHANGELOG.md).
+Packages are on [nuget.org](https://www.nuget.org/packages/IntrepidDeveloper.Aspire.Hosting.Railway) and [GitHub Packages](https://nuget.pkg.github.com/intrepid-developer/index.json). Pack also publishes a GitHub Release. nuget.org uses Trusted Publishing (OIDC, no stored key). Current version: **[17.1.0](https://github.com/intrepid-developer/aspire-hosting-railway/releases/tag/v17.1.0)** (from `Directory.Build.props`). MIT. Pinned to Aspire.Hosting **17.0.1** / `net10.0` and `net11.0`. See [CHANGELOG.md](CHANGELOG.md).
+
+Before upgrading, review the [breaking behavior changes](https://github.com/intrepid-developer/aspire-hosting-railway/releases/tag/v17.1.0), especially deployment checks and persistent volumes.
 
 ## Packages
 
@@ -16,10 +35,20 @@ Packages are on [nuget.org](https://www.nuget.org/packages/IntrepidDeveloper.Asp
 | [`IntrepidDeveloper.Aspire.Hosting.Railway`](https://www.nuget.org/packages/IntrepidDeveloper.Aspire.Hosting.Railway) | Compute environment, pipeline, GraphQL client, `PublishAsRailwayService` |
 | [`IntrepidDeveloper.Aspire.Hosting.Railway.PostgreSQL`](https://www.nuget.org/packages/IntrepidDeveloper.Aspire.Hosting.Railway.PostgreSQL) | `AddPostgres` locally; `PublishAsRailwayPostgres` on deploy |
 | [`IntrepidDeveloper.Aspire.Hosting.Railway.Redis`](https://www.nuget.org/packages/IntrepidDeveloper.Aspire.Hosting.Railway.Redis) | `AddRedis` locally; `PublishAsRailwayRedis` on deploy |
+| [`IntrepidDeveloper.Aspire.Hosting.Railway.MySql`](https://www.nuget.org/packages/IntrepidDeveloper.Aspire.Hosting.Railway.MySql) | `AddMySql` with `PublishAsRailwayMySql` |
+| [`IntrepidDeveloper.Aspire.Hosting.Railway.MongoDB`](https://www.nuget.org/packages/IntrepidDeveloper.Aspire.Hosting.Railway.MongoDB) | `AddMongoDB` with `PublishAsRailwayMongoDB` |
 | [`IntrepidDeveloper.Aspire.Hosting.Railway.Storage`](https://www.nuget.org/packages/IntrepidDeveloper.Aspire.Hosting.Railway.Storage) | `AddRailwayBucket`: local S3-compatible container; Railway bucket on deploy |
 | [`IntrepidDeveloper.Aspire.Railway.Storage`](https://www.nuget.org/packages/IntrepidDeveloper.Aspire.Railway.Storage) | Client: `AddRailwayBucketClient` registers `IAmazonS3` |
 
-AppHost extensions live in `Aspire.Hosting`. Resource types live in `Aspire.Hosting.Railway` / `.PostgreSQL` / `.Redis` / `.Storage`. Official Postgres and Redis templates are volume-backed, so Railway [replicas cannot be used with them](https://docs.railway.com/volumes/reference).
+AppHost extensions live in `Aspire.Hosting`. Service and database settings live in `Aspire.Hosting.Railway`. The bucket resource lives in `Aspire.Hosting.Railway.Storage`. Official Postgres, Redis, MySQL and MongoDB templates are volume-backed, so Railway [replicas cannot be used with them](https://docs.railway.com/volumes/reference).
+
+## Service sources and databases
+
+[GitHub builds, Functions and volumes](docs/service-sources.md) use the existing `PublishAsRailwayService` callback and Aspire's `WithVolume`. The GitHub and Function examples deploy without a user-managed registry.
+
+Version 17.1.0 supports GitHub-backed [Railway Websites](docs/websites-and-databases.md#railway-websites) through the core package. Set `s.WebsiteRepository = "example/site"` in `PublishAsRailwayService` on an external HTTP resource. Railway builds the repository and detects static output. A Website needs no image registry.
+
+The new [MySQL and MongoDB packages](docs/websites-and-databases.md#mysql-and-mongodb) use official Aspire servers locally and Railway templates during deployment. See the [API coverage audit](docs/railway-api-audit.md) for supported settings and remaining gaps.
 
 ## Quick start
 
@@ -66,7 +95,7 @@ builder.AddDotnetProject("api", "../Api/Api.csproj")
 builder.Build().Run();
 ```
 
-`AddContainerRegistry` is required (GHCR or Docker Hub; Railway has no registry). Pass owner/repo as the third argument. Aspire marks the registry APIs experimental (`ASPIRECOMPUTE003`). See [Getting started](docs/getting-started.md) for the rest.
+`AddContainerRegistry` is required for image deployments (GHCR or Docker Hub; Railway has no registry). Pass owner/repo as the third argument. Aspire marks the registry APIs experimental (`ASPIRECOMPUTE003`). See [Getting started](docs/getting-started.md) for the rest.
 
 In the API project:
 
@@ -93,16 +122,16 @@ AppHost (`IntrepidDeveloper.Aspire.Hosting.Railway*`):
 ```xml
 <PackageReference Include="Aspire.Hosting.AppHost" Version="17.0.1" />
 <PackageReference Include="Aspire.Hosting.Dotnet" Version="17.0.1" />
-<PackageReference Include="IntrepidDeveloper.Aspire.Hosting.Railway" Version="17.0.1" />
-<PackageReference Include="IntrepidDeveloper.Aspire.Hosting.Railway.PostgreSQL" Version="17.0.1" />
-<PackageReference Include="IntrepidDeveloper.Aspire.Hosting.Railway.Redis" Version="17.0.1" />
-<PackageReference Include="IntrepidDeveloper.Aspire.Hosting.Railway.Storage" Version="17.0.1" />
+<PackageReference Include="IntrepidDeveloper.Aspire.Hosting.Railway" Version="17.1.0" />
+<PackageReference Include="IntrepidDeveloper.Aspire.Hosting.Railway.PostgreSQL" Version="17.1.0" />
+<PackageReference Include="IntrepidDeveloper.Aspire.Hosting.Railway.Redis" Version="17.1.0" />
+<PackageReference Include="IntrepidDeveloper.Aspire.Hosting.Railway.Storage" Version="17.1.0" />
 ```
 
 API / consuming project (`AddRailwayBucketClient` plus the usual Aspire clients):
 
 ```xml
-<PackageReference Include="IntrepidDeveloper.Aspire.Railway.Storage" Version="17.0.1" />
+<PackageReference Include="IntrepidDeveloper.Aspire.Railway.Storage" Version="17.1.0" />
 <PackageReference Include="Aspire.Npgsql" Version="17.0.1" />
 <PackageReference Include="Aspire.StackExchange.Redis" Version="17.0.1" />
 ```
@@ -134,15 +163,15 @@ Local `aspire run` needs no token.
 ## Limits
 
 - Railway has **no image registry**. Push to GHCR or Docker Hub, then deploy sets `source.image`. Private GHCR pulls need `WithUsername` / `WithPassword` parameter refs (Railway **Pro plan**).
-- This integration does not shell out to `railway up`. Railpack has no .NET support; use an image or a Dockerfile.
+- This integration does not shell out to `railway up`. The .NET samples use a container image or a repository Dockerfile.
 - `aspire destroy` tears down resources this integration created in the mapped Railway environment (`production` / `staging`). Adopted resources (`AsExisting()`, `railway-project-id` / `railway-environment-id`, or a live name match) are skipped. The Railway project is not deleted. Buckets are skipped — public GraphQL has no `bucketDelete`. This is not in-deploy overlap/drain.
 - PR / ephemeral Railway environments are not in this release.
-- MySQL, MongoDB, and HA / PgBouncer are later. PITR enable is HA-only and is not in this slice.
+- HA conversion, PgBouncer and PITR enablement remain outside the integration.
 - Railway buckets are **private**. Use S3 credentials or presigned URLs. They are not on private DNS.
 
 | Where | Settings |
 | --- | --- |
-| Aspire-core | `WithReplicas`, `WithHttpHealthCheck`, `WithExternalHttpEndpoints` |
+| Aspire-core | `WithVolume`, `WithReplicas`, `WithHttpHealthCheck`, `WithExternalHttpEndpoints` |
 | `PublishAsRailwayService` | `Region` / `ReplicaRegions`, `Serverless`, `Cpu` / `MemoryGb`, `HealthcheckTimeoutSeconds`, `RestartPolicy`, `StartCommand` / `PreDeployCommand`, `OverlapSeconds` / `DrainingSeconds`, `CronSchedule`, `CustomDomains` |
 | `PublishAsRailwayPostgres` | `VolumeBackupDaily` / `Weekly` / `Monthly` |
 

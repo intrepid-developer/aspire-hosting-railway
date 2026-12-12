@@ -21,7 +21,7 @@ updates:
       - dependency-name: "xunit"
         update-types:
           - "version-update:semver-major"
-      # Retargeted manually to match AspireVersion, which also sets Version.
+      # Retargeted manually. AspireVersion is independent of the Railway package version.
       - dependency-name: "Aspire.*"
       # Pinned per TFM to match the .NET runtime; retargeted manually.
       - dependency-name: "Microsoft.Extensions.*"
