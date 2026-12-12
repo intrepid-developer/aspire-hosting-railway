@@ -41,5 +41,11 @@ jobs:
       - name: Verify AppHost examples and published Railway plans
         run: python3 scripts/site-examples.py --check
 
-      - name: Check explorer JavaScript
+      - name: Check guides and search index
+        run: |
+          python3 -m venv "$RUNNER_TEMP/site-venv"
+          "$RUNNER_TEMP/site-venv/bin/python" -m pip install markdown-it-py==4.3.0
+          "$RUNNER_TEMP/site-venv/bin/python" scripts/site-guides.py --check
+
+      - name: Check site JavaScript
         run: node --input-type=module --check < site/app.js

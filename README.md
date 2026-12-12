@@ -7,6 +7,8 @@ Aspire 17.0.1 hosting so `aspire publish`, `aspire deploy`, and `aspire destroy`
 
 ## Try the examples
 
+[Get started with Aspire and Railway](https://aspire-railway.intrepid-developer.com/getting-started.html) or [browse the package reference](https://aspire-railway.intrepid-developer.com/packages.html).
+
 [Run the four sample AppHosts](samples/README.md) or explore the [interactive Railway graph](https://aspire-railway.intrepid-developer.com/). Select a service to compare the C# declaration, the generated `railway-plan.json` and the GraphQL operation it uses. To open the explorer locally with .NET 11, Aspire CLI 17.0.1 and Python 3, run the following command and select **site** in the Aspire dashboard.
 
 ```sh
@@ -20,7 +22,7 @@ aspire run --apphost samples/Website.AppHost/Website.AppHost.csproj
 | [Functions](samples/Functions.AppHost/AppHost.cs) | A Bun counter with a persistent Railway volume |
 | [Playground](samples/Playground.AppHost/AppHost.cs) | A replicated API with PostgreSQL, Redis and S3-compatible storage |
 
-[![AppHost code and the corresponding Railway graph with PostgreSQL selected](docs/example-explorer.jpg)](samples/README.md)
+[![AppHost code and the corresponding Railway graph with PostgreSQL selected](docs/example-explorer.jpg)](https://aspire-railway.intrepid-developer.com/#Playground)
 
 ## Status
 

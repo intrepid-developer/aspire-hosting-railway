@@ -3,66 +3,110 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
-  <title>Aspire for Railway · Interactive examples</title>
-  <meta name="description" content="Explore how an Aspire AppHost becomes a Railway deployment plan for APIs, databases, buckets and Websites.">
+  <title>Aspire for Railway</title>
+  <meta name="description" content="Learn how to deploy Aspire apps to Railway. Explore working AppHosts, published plans and interactive Railway graphs.">
   <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="preload" as="font" href="inter.woff2" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.8"/><path d="m16 16 6 6"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+    <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5H7m12 0v12"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 2 1 5v15q6-3 11 1 5-4 11-1V5q-6-3-11 1v15"/></symbol>
+    <symbol id="window" viewBox="0 0 24 24"><rect x="1.5" y="3.5" width="21" height="17" rx="2"/><path d="M2 8h20M5 6h.1M8 6h.1"/></symbol>
+    <symbol id="database" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8.5" ry="3.5"/><path d="M3.5 5.5v13c0 4.7 17 4.7 17 0v-13m-17 6.5c0 4.7 17 4.7 17 0"/></symbol>
+    <symbol id="layers" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zm0 5 10 5 10-5M2 17l10 5 10-5"/></symbol>
+    <symbol id="bolt" viewBox="0 0 24 24"><path d="M14 1 4 14h7l-1 9 10-13h-7Z"/></symbol>
+    <symbol id="file" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zm9 0v6h5M9 12h6m-6 4h6"/></symbol>
+    <symbol id="duplicate" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="14" rx="2"/><path d="M16 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h1"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M15 3h6v6m0-6-7 7M3 15v6h6m-6 0 7-7"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+    <symbol id="menu" viewBox="0 0 24 24"><path d="M2 5h20M2 12h20M2 19h20"/></symbol>
+    <symbol id="brackets" viewBox="0 0 24 24"><path d="m6 7-5 5 5 5m12-10 5 5-5 5M15 3 9 21"/></symbol>
+    <symbol id="box" viewBox="0 0 24 24"><path d="M12 1 2 6v12l10 5 10-5V6L12 1zm0 22V11L2 6m10 5 10-5M7 3.5l10 5"/></symbol>
+    <symbol id="graph" viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><path d="M12 8v4l-5 5m5-5 5 5"/></symbol>
+    <symbol id="launch" viewBox="0 0 24 24"><path d="M7 12C11 3 17 2 22 2c0 6-2 11-10 15zm0 0H2l4-5h4m2 10v5l5-4v-4M7 17l-4 4m0-4-1 1m5 3-1 1"/><circle cx="16" cy="8" r="2"/></symbol>
+  </svg>
+  <a class="skip" href="#main">Skip to content</a>
   <header>
-    <nav aria-label="Project">
-      <a class="brand" href="./"><img src="mark.svg" alt="" width="32" height="32">Aspire for Railway</a>
-      <a href="https://github.com/intrepid-developer/aspire-hosting-railway/blob/main/docs/getting-started.md">Getting started ↗</a>
+    <nav class="wrap" aria-label="Main">
+      <a class="brand" href="./"><img src="mark.svg" alt="" width="34" height="32">Aspire for Railway</a>
+      <div id="links">
+        <a href="./" aria-current="page">Overview</a>
+        <a href="getting-started.html">Getting started</a>
+        <a href="examples.html">Examples</a>
+        <a href="packages.html">Reference</a>
+      </div>
+      <button id="find" aria-label="Search docs" aria-haspopup="dialog"><svg><use href="#search"/></svg><span>Search docs</span><kbd>⌘ K</kbd></button>
       <a class="github-link" aria-label="GitHub repository" href="https://github.com/intrepid-developer/aspire-hosting-railway">
         <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
           <path d="M12 .7a11.6 11.6 0 0 0-3.66 22.61c.58.11.8-.25.8-.56v-2.17c-3.25.7-3.94-1.38-3.94-1.38-.53-1.35-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.73 1.27 3.4.97.1-.75.4-1.26.74-1.56-2.6-.29-5.32-1.3-5.32-5.78 0-1.28.46-2.33 1.2-3.15-.12-.3-.52-1.49.12-3.1 0 0 .98-.32 3.2 1.2a11.2 11.2 0 0 1 5.84 0c2.23-1.52 3.2-1.2 3.2-1.2.64 1.61.24 2.8.12 3.1.75.82 1.2 1.87 1.2 3.15 0 4.5-2.73 5.48-5.33 5.77.42.36.79 1.07.79 2.16v3.24c0 .31.21.68.8.56A11.6 11.6 0 0 0 12 .7Z"/>
-        </svg><span>GitHub ↗</span>
+        </svg>
       </a>
+      <button id="toggle" aria-label="Navigation" aria-expanded="false" aria-controls="links"><svg><use href="#menu"/></svg></button>
     </nav>
   </header>
-  <main>
-    <div class="intro">
-      <div>
-        <h1>From AppHost to Railway</h1>
-        <p>Select a service to see how Aspire maps it to Railway.</p>
+  <main id="main">
+    <div class="hero">
+      <img src="alpine-express.webp" alt="" fetchpriority="high" width="1837" height="856">
+      <div class="wrap">
+        <h1>Deploy Aspire apps<br>to <em>Railway</em></h1>
+        <p>Define your services in C# and deploy them to Railway from your Aspire AppHost.</p>
+        <div class="actions">
+          <a class="primary" href="getting-started.html">Get started <svg><use href="#arrow"/></svg></a>
+          <a href="examples.html"><svg><use href="#book"/></svg> View examples</a>
+        </div>
       </div>
-      <label>
-        <select aria-label="Example" id="example">
-          <option value="Playground">API + storage</option>
-          <option value="Databases">MySQL + MongoDB</option>
-          <option value="Functions">Function + volume</option>
-          <option value="Website">Railway Website</option>
-        </select>
-      </label>
     </div>
-    <div class="workspace">
-      <section class="editor" aria-label="AppHost and published plan">
-        <div class="bar">
-          <button id="source" aria-pressed="true">AppHost.cs</button>
-          <button id="plan" aria-pressed="false">railway-plan.json</button>
-          <button id="copy" title="Copy file" aria-label="Copy file">
-            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M15 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></svg>
-          </button>
+    <section class="wrap explorer" aria-label="Interactive examples">
+      <div class="heading">
+        <h2>Interactive examples</h2>
+        <a href="examples.html">All examples <svg><use href="#out"/></svg></a>
+      </div>
+      <div id="choices" role="group" aria-label="Choose an example">
+        <button value="Playground" aria-pressed="true"><svg><use href="#database"/></svg>API + storage</button>
+        <button value="Databases" aria-pressed="false"><svg><use href="#layers"/></svg>MySQL + MongoDB</button>
+        <button value="Functions" aria-pressed="false"><svg><use href="#bolt"/></svg>Function + volume</button>
+        <button value="Website" aria-pressed="false"><svg><use href="#window"/></svg>Railway Website</button>
+      </div>
+      <div class="workspace">
+        <section class="editor" aria-label="AppHost and published plan">
+          <div class="bar">
+            <button id="source" aria-pressed="true"><b>C#</b>AppHost.cs</button>
+            <button id="plan" aria-pressed="false"><svg><use href="#file"/></svg>railway-plan.json</button>
+            <button id="copy" title="Copy file" aria-label="Copy file"><svg><use href="#duplicate"/></svg></button>
+          </div>
+          <pre tabindex="0" aria-label="Example code"><code id="code">Loading examples…</code></pre>
+        </section>
+        <section class="graph-pane" aria-label="Planned resources">
+          <div class="bar"><h3>Railway graph</h3><button id="zoom" aria-label="Expand graph"><svg><use href="#expand"/></svg></button></div>
+          <div id="canvas"></div>
+          <div id="inspector" aria-live="polite">
+            <div><strong id="resource"></strong><span id="kind"></span></div>
+            <div><code id="binding"></code><code id="operation"></code></div>
+          </div>
+        </section>
+        <div class="tools">
+          <button id="command" aria-label="Copy example publish command"><svg><use href="#duplicate"/></svg>aspire publish</button>
+          <a id="view">Run example <svg><use href="#arrow"/></svg></a>
         </div>
-        <pre tabindex="0" aria-label="Example code"><code id="code">Loading examples…</code></pre>
-      </section>
-      <section class="graph" aria-label="Planned resources">
-        <div class="bar"><h2>Railway graph</h2><span id="count"></span></div>
-        <div id="canvas"></div>
-        <div id="inspector" aria-live="polite">
-          <div class="detail"><h2 id="resource"></h2><span id="kind"></span></div>
-          <div class="mapping"><code id="binding"></code><code id="operation"></code></div>
-        </div>
-      </section>
-      <footer>
-        <button id="command" aria-label="Copy example publish command"><b>›</b> aspire publish</button>
-        <a id="view">View example ↗</a>
-      </footer>
-    </div>
-    <output role="status"></output>
-    <noscript>Enable JavaScript to explore the graph, or open the samples in the GitHub repository.</noscript>
+      </div>
+      <dialog id="large" aria-label="Expanded Railway graph"></dialog>
+      <noscript>Enable JavaScript to explore the graph or <a href="https://github.com/intrepid-developer/aspire-hosting-railway/tree/main/samples">read the samples on GitHub</a>.</noscript>
+    </section>
   </main>
+  <footer class="wrap">
+    <a href="https://github.com/intrepid-developer/aspire-hosting-railway/releases">Release notes <svg><use href="#out"/></svg></a>
+    <a href="railway-api-audit.html">API coverage</a>
+    <a href="https://github.com/intrepid-developer/aspire-hosting-railway">GitHub <svg><use href="#out"/></svg></a>
+  </footer>
+  <dialog id="lookup" aria-label="Search documentation">
+    <div class="query"><svg><use href="#search"/></svg><input type="search" placeholder="Search docs and examples" aria-label="Search docs and examples"><button aria-label="Close search"><svg><use href="#close"/></svg></button></div>
+    <div id="results"></div>
+  </dialog>
+  <output role="status"></output>
 </body>
 </html>
