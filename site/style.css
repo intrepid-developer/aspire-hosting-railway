@@ -50,11 +50,13 @@ kbd { margin-left: auto; font: 500 .85em Inter,sans-serif; padding: 2px 5px; bor
 .github-link svg { width: 27px; height: 27px }
 #toggle { display: none }
 .hero { position: relative; display: flex; overflow: hidden; min-height: clamp(370px,31.5vw,510px); border-bottom: 1px solid var(--line) }
-.hero img {
+.hero > img {
   position: absolute; width: min(67%,1100px); height: 100%; object-fit: cover; object-position: 48% bottom;
   bottom: 0; right: max(0px,50% - 900px); mask-image: linear-gradient(90deg,transparent,#000 20%);
 }
 .hero .wrap { position: relative; padding-block: 40px }
+.nuget-downloads { display: inline-block; margin-top: 16px }
+.nuget-downloads img { display: block; height: 20px }
 .hero h1 { font-weight: 770; font-size: clamp(44px,4.62vw,73px); line-height: 1.065; letter-spacing: -.058em }
 .hero em { font-style: normal; color: var(--purple) }
 .hero p { margin: .78em 0 1.42em; max-width: 23em; font-size: clamp(17px,1.47vw,23px); line-height: 1.46; font-weight: 470; color: var(--muted); letter-spacing: -.018em }
@@ -169,14 +171,14 @@ body:has(dialog[open]) { overflow: hidden }
 #results a:hover, #results a:focus-visible { background: var(--light); color: var(--purple) }
 output:not(:empty) { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); padding: 12px 20px; background: var(--ink); border-radius: 10px; color: white; z-index: 2 }
 @media (min-width: 1800px) {
-  .hero img { mask-image: linear-gradient(90deg,transparent,#000 20%,#000 85%,transparent) }
+  .hero > img { mask-image: linear-gradient(90deg,transparent,#000 20%,#000 85%,transparent) }
 }
 @media (max-width: 1150px) {
   .tree { width: 92% }
   .node { padding: .8em; gap: .55em }
   #choices { justify-content: space-between; gap: 4px }
   #choices button { padding-inline: 1em; gap: .6em }
-  .hero img { width: 64%; mask-image: linear-gradient(90deg,transparent,#000 27%) }
+  .hero > img { width: 64%; mask-image: linear-gradient(90deg,transparent,#000 27%) }
   .hero p { max-width: 37vw }
   .editor .bar { gap: 8px }
   .docs { grid-template-columns: 230px minmax(0,1fr); width: 93% }
@@ -187,7 +189,7 @@ output:not(:empty) { position: fixed; bottom: 30px; left: 50%; transform: transl
 @media (max-width: 960px) {
   .wrap { width: 93% }
   .hero h1 { font-size: 4.8vw }
-  .hero img { object-position: 40% bottom; width: 60% }
+  .hero > img { object-position: 40% bottom; width: 60% }
   .hero p { max-width: 41vw }
   .actions { font-size: 14px; gap: .7em }
   .actions a { padding: .8em 1em }
@@ -230,7 +232,7 @@ output:not(:empty) { position: fixed; bottom: 30px; left: 50%; transform: transl
   .hero .wrap { padding: 32px 0 0; margin-bottom: -2vw; z-index: 1 }
   .hero h1 { font-size: min(9.1vw,53px) }
   .hero p { font-size: clamp(16px,3.8vw,19px); margin: 14px 0 20px; max-width: 24em }
-  .hero img { position: static; width: 110%; margin-left: -10%; height: auto; mask-image: linear-gradient(transparent,#000 15%) }
+  .hero > img { position: static; width: 110%; margin-left: -10%; height: auto; mask-image: linear-gradient(transparent,#000 15%) }
   .actions { font-size: clamp(13px,3.54vw,16px) }
   .actions a { padding: .8em .98em }
   .heading h2 { font-size: clamp(20px,5.5vw,28px) }
