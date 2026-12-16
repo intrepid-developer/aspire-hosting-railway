@@ -2,6 +2,13 @@
 
 Versions match `Directory.Build.props`. Packages are on nuget.org (GitHub Packages is still published). This file starts at **0.1.0-preview.11**. Earlier previews are not listed here. AppHost mapping: [docs/publish-and-deploy.md](docs/publish-and-deploy.md). Confirmed GraphQL operations: [docs/graphql.md](docs/graphql.md).
 
+## 17.1.1
+
+- Retarget to Aspire.Hosting **17.0.2**. Pin bump from 17.1.0. NuGet IDs and the public Railway AppHost surface (`AddRailwayEnvironment`, `PublishAsRailway*`, `AddRailwayBucket`, `AddRailwayBucketClient`) are unchanged. GraphQL operations are unchanged.
+- `Microsoft.Extensions.*` **11.0.0 → 11.0.1** (`net11.0`) and **10.0.15 → 10.0.16** (`net10.0`) for the 8 Dec 2026 .NET security patches ([.NET 11.0.1](https://github.com/dotnet/core/blob/main/release-notes/11.0/11.0.1/11.0.1.md), [.NET 10.0.16](https://github.com/dotnet/core/blob/main/release-notes/10.0/10.0.16/10.0.16.md), [announcements](https://github.com/dotnet/announcements)).
+- SDK **11.0.101** (`global.json`, `rollForward: latestFeature`). CI still installs `10.0.x` and `11.x` via `setup-dotnet`.
+- CI installs Aspire CLI 17.0.2 so the playground AppHost can restore the required CLI bundle.
+
 ## 17.1.0
 
 Aspire AppHosts can now deploy Railway Websites, GitHub services and Bun Functions without maintaining a container registry. [Explore four working examples](https://aspire-railway.intrepid-developer.com/) and compare each AppHost with its published plan and Railway graph.

@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Publish and deploy · Aspire for Railway</title>
-  <meta name="description" content="This integration uses Aspire 17.0.1 compute-environment + pipeline hooks (IComputeEnvironmentResource, PipelineStepAnnotation, WellKnownPipelineSteps). It does ">
+  <meta name="description" content="This integration uses Aspire 17.0.2 compute-environment + pipeline hooks (IComputeEnvironmentResource, PipelineStepAnnotation, WellKnownPipelineSteps). It does ">
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="preload" as="font" href="inter.woff2" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
@@ -68,7 +68,7 @@
     </details>
     <article>
 <h1 id="publish-and-deploy">Publish and deploy</h1>
-<p>This integration uses Aspire 17.0.1 compute-environment + pipeline hooks (<code>IComputeEnvironmentResource</code>, <code>PipelineStepAnnotation</code>, <code>WellKnownPipelineSteps</code>). It does <strong>not</strong> use the obsolete <code>IDistributedApplicationPublisher</code> / <code>DeployingCallbackAnnotation</code> model.</p>
+<p>This integration uses Aspire 17.0.2 compute-environment + pipeline hooks (<code>IComputeEnvironmentResource</code>, <code>PipelineStepAnnotation</code>, <code>WellKnownPipelineSteps</code>). It does <strong>not</strong> use the obsolete <code>IDistributedApplicationPublisher</code> / <code>DeployingCallbackAnnotation</code> model.</p>
 <p>See <a href="service-sources.html">service sources and volumes</a> for GitHub builds, Functions and persistent storage. For GitHub-backed Website builds and the two new database publishers, see <a href="websites-and-databases.html">Railway Websites, MySQL and MongoDB</a>.</p>
 <h2 id="pipeline-steps">Pipeline steps</h2>
 <p>Per Railway environment resource named <code>{name}</code>:</p>
@@ -229,7 +229,7 @@ var railway = builder.AddRailwayEnvironment(&quot;railway&quot;)
 <h2 id="compute-settings">Compute settings</h2>
 <p>Replica count is Aspire-core <code>WithReplicas</code> on a project. Implicit compute on <code>AddRailwayEnvironment</code> is enough; you do not need <code>PublishAsRailwayService</code> just to set replicas.</p>
 <p>Healthcheck path is Aspire-core <code>WithHttpHealthCheck(&quot;/health&quot;)</code>. Railway always probes until HTTP 200, so a non-200 Aspire <code>statusCode</code> is ignored. Custom <code>WithHealthCheck</code> keys that are not HTTP probes are not mapped.</p>
-<p>Railway-specific settings use <code>PublishAsRailwayService</code>. Aspire.Hosting 17.0.1 has no <code>WithCpu</code> / <code>WithMemory</code> / healthcheck-timeout / restart-policy / start-command / overlap / drain / cron / custom-domain annotation. <code>WithArgs</code> is not mapped. Custom hostnames need <code>WithExternalHttpEndpoints()</code>.</p>
+<p>Railway-specific settings use <code>PublishAsRailwayService</code>. Aspire.Hosting 17.0.2 has no <code>WithCpu</code> / <code>WithMemory</code> / healthcheck-timeout / restart-policy / start-command / overlap / drain / cron / custom-domain annotation. <code>WithArgs</code> is not mapped. Custom hostnames need <code>WithExternalHttpEndpoints()</code>.</p>
 <pre><code class="language-csharp">builder.AddDotnetProject(&quot;api&quot;, &quot;../Api/Api.csproj&quot;)
     .WithReplicas(2)
     .WithHttpHealthCheck(&quot;/health&quot;)

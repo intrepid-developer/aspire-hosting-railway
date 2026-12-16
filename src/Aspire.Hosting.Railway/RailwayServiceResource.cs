@@ -120,7 +120,7 @@ public sealed class RailwayServiceResource : Resource, IResourceWithParent<Railw
     /// </summary>
     /// <remarks>
     /// Sent only when set. Must be greater than 0. There is no Aspire-core
-    /// <c>WithCpu</c> in Aspire.Hosting 17.0.1; configure this through
+    /// <c>WithCpu</c> in Aspire.Hosting 17.0.2; configure this through
     /// <c>PublishAsRailwayService</c>. Railway plan caps (for example 24 vCPU)
     /// are plan-specific and are not hardcoded here — over-plan values fail
     /// with the GraphQL error. Not sent for
@@ -135,7 +135,7 @@ public sealed class RailwayServiceResource : Resource, IResourceWithParent<Railw
     /// <remarks>
     /// Sent only when set. Must be greater than 0. Units are GraphQL
     /// <c>memoryGB</c> floats, not config-as-code <c>memoryBytes</c>. There is
-    /// no Aspire-core <c>WithMemory</c> in Aspire.Hosting 17.0.1; configure this
+    /// no Aspire-core <c>WithMemory</c> in Aspire.Hosting 17.0.2; configure this
     /// through <c>PublishAsRailwayService</c>. Not sent for
     /// <c>PublishAsRailwayPostgres</c> / <c>PublishAsRailwayRedis</c> / buckets.
     /// </remarks>

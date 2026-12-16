@@ -3,13 +3,13 @@
 [![NuGet](https://img.shields.io/nuget/v/IntrepidDeveloper.Aspire.Hosting.Railway.svg?label=nuget)](https://www.nuget.org/packages/IntrepidDeveloper.Aspire.Hosting.Railway)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Aspire 17.0.1 hosting so `aspire publish`, `aspire deploy`, and `aspire destroy` can target [Railway](https://railway.com). Local `aspire run` stays the normal Aspire model and never needs a Railway token.
+Aspire 17.0.2 hosting so `aspire publish`, `aspire deploy`, and `aspire destroy` can target [Railway](https://railway.com). Local `aspire run` stays the normal Aspire model and never needs a Railway token.
 
 ## Try the examples
 
 [Get started with Aspire and Railway](https://aspire-railway.intrepid-developer.com/getting-started.html) or [browse the package reference](https://aspire-railway.intrepid-developer.com/packages.html).
 
-[Run the four sample AppHosts](samples/README.md) or explore the [interactive Railway graph](https://aspire-railway.intrepid-developer.com/). Select a service to compare the C# declaration, the generated `railway-plan.json` and the GraphQL operation it uses. To open the explorer locally with .NET 11, Aspire CLI 17.0.1 and Python 3, run the following command and select **site** in the Aspire dashboard.
+[Run the four sample AppHosts](samples/README.md) or explore the [interactive Railway graph](https://aspire-railway.intrepid-developer.com/). Select a service to compare the C# declaration, the generated `railway-plan.json` and the GraphQL operation it uses. To open the explorer locally with .NET 11, Aspire CLI 17.0.2 and Python 3, run the following command and select **site** in the Aspire dashboard.
 
 ```sh
 aspire run --apphost samples/Website.AppHost/Website.AppHost.csproj
@@ -26,7 +26,7 @@ aspire run --apphost samples/Website.AppHost/Website.AppHost.csproj
 
 ## Status
 
-Packages are on [nuget.org](https://www.nuget.org/packages/IntrepidDeveloper.Aspire.Hosting.Railway) and [GitHub Packages](https://nuget.pkg.github.com/intrepid-developer/index.json). Pack also publishes a GitHub Release. nuget.org uses Trusted Publishing (OIDC, no stored key). Current version: **[17.1.0](https://github.com/intrepid-developer/aspire-hosting-railway/releases/tag/v17.1.0)** (from `Directory.Build.props`). MIT. Pinned to Aspire.Hosting **17.0.1** / `net10.0` and `net11.0`. See [CHANGELOG.md](CHANGELOG.md).
+Packages are on [nuget.org](https://www.nuget.org/packages/IntrepidDeveloper.Aspire.Hosting.Railway) and [GitHub Packages](https://nuget.pkg.github.com/intrepid-developer/index.json). Pack also publishes a GitHub Release. nuget.org uses Trusted Publishing (OIDC, no stored key). Current version: **[17.1.1](https://github.com/intrepid-developer/aspire-hosting-railway/releases/tag/v17.1.1)** (from `Directory.Build.props`). MIT. Pinned to Aspire.Hosting **17.0.2** / `net10.0` and `net11.0`. See [CHANGELOG.md](CHANGELOG.md).
 
 Before upgrading, review the [breaking behavior changes](https://github.com/intrepid-developer/aspire-hosting-railway/releases/tag/v17.1.0), especially deployment checks and persistent volumes.
 
@@ -122,20 +122,20 @@ dotnet add package IntrepidDeveloper.Aspire.Railway.Storage
 AppHost (`IntrepidDeveloper.Aspire.Hosting.Railway*`):
 
 ```xml
-<PackageReference Include="Aspire.Hosting.AppHost" Version="17.0.1" />
-<PackageReference Include="Aspire.Hosting.Dotnet" Version="17.0.1" />
-<PackageReference Include="IntrepidDeveloper.Aspire.Hosting.Railway" Version="17.1.0" />
-<PackageReference Include="IntrepidDeveloper.Aspire.Hosting.Railway.PostgreSQL" Version="17.1.0" />
-<PackageReference Include="IntrepidDeveloper.Aspire.Hosting.Railway.Redis" Version="17.1.0" />
-<PackageReference Include="IntrepidDeveloper.Aspire.Hosting.Railway.Storage" Version="17.1.0" />
+<PackageReference Include="Aspire.Hosting.AppHost" Version="17.0.2" />
+<PackageReference Include="Aspire.Hosting.Dotnet" Version="17.0.2" />
+<PackageReference Include="IntrepidDeveloper.Aspire.Hosting.Railway" Version="17.1.1" />
+<PackageReference Include="IntrepidDeveloper.Aspire.Hosting.Railway.PostgreSQL" Version="17.1.1" />
+<PackageReference Include="IntrepidDeveloper.Aspire.Hosting.Railway.Redis" Version="17.1.1" />
+<PackageReference Include="IntrepidDeveloper.Aspire.Hosting.Railway.Storage" Version="17.1.1" />
 ```
 
 API / consuming project (`AddRailwayBucketClient` plus the usual Aspire clients):
 
 ```xml
-<PackageReference Include="IntrepidDeveloper.Aspire.Railway.Storage" Version="17.1.0" />
-<PackageReference Include="Aspire.Npgsql" Version="17.0.1" />
-<PackageReference Include="Aspire.StackExchange.Redis" Version="17.0.1" />
+<PackageReference Include="IntrepidDeveloper.Aspire.Railway.Storage" Version="17.1.1" />
+<PackageReference Include="Aspire.Npgsql" Version="17.0.2" />
+<PackageReference Include="Aspire.StackExchange.Redis" Version="17.0.2" />
 ```
 
 ## Auth

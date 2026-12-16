@@ -87,10 +87,10 @@
 <pre><code class="language-sh">aspire --version
 dotnet --list-sdks
 </code></pre>
-<p>Run <code>aspire doctor</code> to diagnose setup problems. To match <a href="https://github.com/intrepid-developer/aspire-hosting-railway/blob/main/.github/workflows/ci.yml">this repository’s CI</a> exactly, use the versioned installer for <strong>17.0.1</strong> in place of the stable command above.</p>
-<pre><code class="language-bash">curl -sSL https://aspire.dev/install.sh | bash -s -- --version 17.0.1
+<p>Run <code>aspire doctor</code> to diagnose setup problems. To match <a href="https://github.com/intrepid-developer/aspire-hosting-railway/blob/main/.github/workflows/ci.yml">this repository’s CI</a> exactly, use the versioned installer for <strong>17.0.2</strong> in place of the stable command above.</p>
+<pre><code class="language-bash">curl -sSL https://aspire.dev/install.sh | bash -s -- --version 17.0.2
 </code></pre>
-<pre><code class="language-powershell">iex &quot;&amp; { $(irm https://aspire.dev/install.ps1) } -Version 17.0.1&quot;
+<pre><code class="language-powershell">iex &quot;&amp; { $(irm https://aspire.dev/install.ps1) } -Version 17.0.2&quot;
 </code></pre>
 <h2 id="get-the-sample">Get the sample</h2>
 <p>Clone the repository and run the sample commands from its root.</p>
@@ -98,8 +98,8 @@ dotnet --list-sdks
 cd aspire-hosting-railway
 </code></pre>
 <h2 id="install-the-package">Install the package</h2>
-<p>The sample already references the integration. <strong>Skip this step for the sample.</strong> To use your own Aspire 17.0.1 AppHost targeting .NET 10 or 11, run this command in its project directory.</p>
-<pre><code class="language-sh">dotnet add package IntrepidDeveloper.Aspire.Hosting.Railway --version 17.1.0
+<p>The sample already references the integration. <strong>Skip this step for the sample.</strong> To use your own Aspire 17.0.2 AppHost targeting .NET 10 or 11, run this command in its project directory.</p>
+<pre><code class="language-sh">dotnet add package IntrepidDeveloper.Aspire.Hosting.Railway --version 17.1.1
 </code></pre>
 <p>See <a href="apphost.html">AppHost setup</a> for project files, registry settings and credentials.</p>
 <h2 id="configure-your-apphost">Configure your AppHost</h2>

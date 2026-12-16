@@ -4,7 +4,7 @@ New to Aspire? [Install the Aspire CLI and publish a sample plan](quickstart.md)
 
 See [Railway Websites, MySQL and MongoDB](websites-and-databases.md) and [GitHub builds, Functions and volumes](service-sources.md). Review the [17.1.0 migration notes](https://github.com/intrepid-developer/aspire-hosting-railway/releases/tag/v17.1.0) before upgrading.
 
-Packages live on [nuget.org](https://www.nuget.org/packages/IntrepidDeveloper.Aspire.Hosting.Railway). Pack also publishes a GitHub Release and GitHub Packages. nuget.org uses Trusted Publishing (OIDC, no stored key). Current version is **17.1.0** (`Directory.Build.props`). Pinned Aspire.Hosting **17.0.1**. Packages target `net10.0` and `net11.0`. AppHosts can use either TFM; this repo's playground is `net11.0`.
+Packages live on [nuget.org](https://www.nuget.org/packages/IntrepidDeveloper.Aspire.Hosting.Railway). Pack also publishes a GitHub Release and GitHub Packages. nuget.org uses Trusted Publishing (OIDC, no stored key). Current version is **17.1.1** (`Directory.Build.props`). Pinned Aspire.Hosting **17.0.2**. Packages target `net10.0` and `net11.0`. AppHosts can use either TFM; this repo's playground is `net11.0`.
 
 ## Restore from nuget.org
 
@@ -54,7 +54,7 @@ Extension methods live in `Aspire.Hosting`, so AppHosts need no extra `using` fo
 
 Use official resource types where they exist. Postgres and Redis stay `AddPostgres` / `AddRedis`; `PublishAsRailway*` only changes deploy. Railway replicas cannot be used with [volumes](https://docs.railway.com/volumes/reference), so those templates are not scaled. Buckets are `AddRailwayBucket` in the AppHost and `AddRailwayBucketClient` (`IAmazonS3`) in the consuming project. The AppHost also needs the official `Aspire.Hosting.PostgreSQL` and `Aspire.Hosting.Redis` packages for `AddPostgres` / `AddRedis`.
 
-Aspire 17.0.1 C# AppHosts use `Microsoft.NET.Sdk` plus `Aspire.Hosting.AppHost` and `Aspire.Hosting.Dotnet`. `Aspire.AppHost.Sdk` is obsolete (`ASPIRE012`). `AddProject` is obsolete; use `AddDotnetProject` with a project path. C# AppHosts require the Aspire CLI bundle (`ASPIRE013`).
+Aspire 17.0.2 C# AppHosts use `Microsoft.NET.Sdk` plus `Aspire.Hosting.AppHost` and `Aspire.Hosting.Dotnet`. `Aspire.AppHost.Sdk` is obsolete (`ASPIRE012`). `AddProject` is obsolete; use `AddDotnetProject` with a project path. C# AppHosts require the Aspire CLI bundle (`ASPIRE013`).
 
 ```xml
 <Project Sdk="Microsoft.NET.Sdk">
@@ -63,12 +63,12 @@ Aspire 17.0.1 C# AppHosts use `Microsoft.NET.Sdk` plus `Aspire.Hosting.AppHost` 
     <TargetFramework>net11.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Aspire.Hosting.AppHost" Version="17.0.1" />
-    <PackageReference Include="Aspire.Hosting.Dotnet" Version="17.0.1" />
-    <PackageReference Include="IntrepidDeveloper.Aspire.Hosting.Railway" Version="17.1.0" />
-    <PackageReference Include="IntrepidDeveloper.Aspire.Hosting.Railway.PostgreSQL" Version="17.1.0" />
-    <PackageReference Include="IntrepidDeveloper.Aspire.Hosting.Railway.Redis" Version="17.1.0" />
-    <PackageReference Include="IntrepidDeveloper.Aspire.Hosting.Railway.Storage" Version="17.1.0" />
+    <PackageReference Include="Aspire.Hosting.AppHost" Version="17.0.2" />
+    <PackageReference Include="Aspire.Hosting.Dotnet" Version="17.0.2" />
+    <PackageReference Include="IntrepidDeveloper.Aspire.Hosting.Railway" Version="17.1.1" />
+    <PackageReference Include="IntrepidDeveloper.Aspire.Hosting.Railway.PostgreSQL" Version="17.1.1" />
+    <PackageReference Include="IntrepidDeveloper.Aspire.Hosting.Railway.Redis" Version="17.1.1" />
+    <PackageReference Include="IntrepidDeveloper.Aspire.Hosting.Railway.Storage" Version="17.1.1" />
   </ItemGroup>
 </Project>
 ```
@@ -136,9 +136,9 @@ Bucket `RailwayBucketRegion` codes (`iad` / `sjc` / `ams` / `sin`) are not compu
 In the API / consuming project, add the storage client plus the usual Aspire Npgsql and Redis clients:
 
 ```xml
-<PackageReference Include="IntrepidDeveloper.Aspire.Railway.Storage" Version="17.1.0" />
-<PackageReference Include="Aspire.Npgsql" Version="17.0.1" />
-<PackageReference Include="Aspire.StackExchange.Redis" Version="17.0.1" />
+<PackageReference Include="IntrepidDeveloper.Aspire.Railway.Storage" Version="17.1.1" />
+<PackageReference Include="Aspire.Npgsql" Version="17.0.2" />
+<PackageReference Include="Aspire.StackExchange.Redis" Version="17.0.2" />
 ```
 
 ```csharp

@@ -1,6 +1,6 @@
 # Railway Websites, MySQL and MongoDB
 
-Use version 17.1.0 of core and the satellite packages with Aspire 17.0.1. Local `aspire run` keeps the original Aspire resources.
+Use version 17.1.1 of core and the satellite packages with Aspire 17.0.2. Local `aspire run` keeps the original Aspire resources.
 
 ## Railway Websites
 

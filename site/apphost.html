@@ -70,7 +70,7 @@
 <h1 id="apphost-setup">AppHost setup</h1>
 <p>New to Aspire? <a href="getting-started.html">Install the Aspire CLI and publish a sample plan</a>.</p>
 <p>See <a href="websites-and-databases.html">Railway Websites, MySQL and MongoDB</a> and <a href="service-sources.html">GitHub builds, Functions and volumes</a>. Review the <a href="https://github.com/intrepid-developer/aspire-hosting-railway/releases/tag/v17.1.0">17.1.0 migration notes</a> before upgrading.</p>
-<p>Packages live on <a href="https://www.nuget.org/packages/IntrepidDeveloper.Aspire.Hosting.Railway">nuget.org</a>. Pack also publishes a GitHub Release and GitHub Packages. nuget.org uses Trusted Publishing (OIDC, no stored key). Current version is <strong>17.1.0</strong> (<code>Directory.Build.props</code>). Pinned Aspire.Hosting <strong>17.0.1</strong>. Packages target <code>net10.0</code> and <code>net11.0</code>. AppHosts can use either TFM; this repo's playground is <code>net11.0</code>.</p>
+<p>Packages live on <a href="https://www.nuget.org/packages/IntrepidDeveloper.Aspire.Hosting.Railway">nuget.org</a>. Pack also publishes a GitHub Release and GitHub Packages. nuget.org uses Trusted Publishing (OIDC, no stored key). Current version is <strong>17.1.1</strong> (<code>Directory.Build.props</code>). Pinned Aspire.Hosting <strong>17.0.2</strong>. Packages target <code>net10.0</code> and <code>net11.0</code>. AppHosts can use either TFM; this repo's playground is <code>net11.0</code>.</p>
 <h2 id="restore-from-nugetorg">Restore from nuget.org</h2>
 <p>No extra feed or PAT. Add the packages (or pin the version in <code>PackageReference</code> as below):</p>
 <pre><code class="language-bash">dotnet add package IntrepidDeveloper.Aspire.Hosting.Railway
@@ -101,19 +101,19 @@ dotnet add package IntrepidDeveloper.Aspire.Railway.Storage
 <h2 id="apphost">AppHost</h2>
 <p>Extension methods live in <code>Aspire.Hosting</code>, so AppHosts need no extra <code>using</code> for <code>AddRailwayEnvironment</code> / <code>PublishAsRailway*</code>. Resource types (<code>RailwayRegion</code>, <code>RailwayBucketRegion</code>, <code>RailwayRestartPolicy</code>, <code>RailwayServiceResource</code>, <code>RailwayPostgresSettings</code>, <code>RailwayRedisSettings</code>) live in <code>Aspire.Hosting.Railway</code> / <code>.PostgreSQL</code> / <code>.Redis</code> / <code>.Storage</code>.</p>
 <p>Use official resource types where they exist. Postgres and Redis stay <code>AddPostgres</code> / <code>AddRedis</code>; <code>PublishAsRailway*</code> only changes deploy. Railway replicas cannot be used with <a href="https://docs.railway.com/volumes/reference">volumes</a>, so those templates are not scaled. Buckets are <code>AddRailwayBucket</code> in the AppHost and <code>AddRailwayBucketClient</code> (<code>IAmazonS3</code>) in the consuming project. The AppHost also needs the official <code>Aspire.Hosting.PostgreSQL</code> and <code>Aspire.Hosting.Redis</code> packages for <code>AddPostgres</code> / <code>AddRedis</code>.</p>
-<p>Aspire 17.0.1 C# AppHosts use <code>Microsoft.NET.Sdk</code> plus <code>Aspire.Hosting.AppHost</code> and <code>Aspire.Hosting.Dotnet</code>. <code>Aspire.AppHost.Sdk</code> is obsolete (<code>ASPIRE012</code>). <code>AddProject</code> is obsolete; use <code>AddDotnetProject</code> with a project path. C# AppHosts require the Aspire CLI bundle (<code>ASPIRE013</code>).</p>
+<p>Aspire 17.0.2 C# AppHosts use <code>Microsoft.NET.Sdk</code> plus <code>Aspire.Hosting.AppHost</code> and <code>Aspire.Hosting.Dotnet</code>. <code>Aspire.AppHost.Sdk</code> is obsolete (<code>ASPIRE012</code>). <code>AddProject</code> is obsolete; use <code>AddDotnetProject</code> with a project path. C# AppHosts require the Aspire CLI bundle (<code>ASPIRE013</code>).</p>
 <pre><code class="language-xml">&lt;Project Sdk=&quot;Microsoft.NET.Sdk&quot;&gt;
   &lt;PropertyGroup&gt;
     &lt;OutputType&gt;Exe&lt;/OutputType&gt;
     &lt;TargetFramework&gt;net11.0&lt;/TargetFramework&gt;
   &lt;/PropertyGroup&gt;
   &lt;ItemGroup&gt;
-    &lt;PackageReference Include=&quot;Aspire.Hosting.AppHost&quot; Version=&quot;17.0.1&quot; /&gt;
-    &lt;PackageReference Include=&quot;Aspire.Hosting.Dotnet&quot; Version=&quot;17.0.1&quot; /&gt;
-    &lt;PackageReference Include=&quot;IntrepidDeveloper.Aspire.Hosting.Railway&quot; Version=&quot;17.1.0&quot; /&gt;
-    &lt;PackageReference Include=&quot;IntrepidDeveloper.Aspire.Hosting.Railway.PostgreSQL&quot; Version=&quot;17.1.0&quot; /&gt;
-    &lt;PackageReference Include=&quot;IntrepidDeveloper.Aspire.Hosting.Railway.Redis&quot; Version=&quot;17.1.0&quot; /&gt;
-    &lt;PackageReference Include=&quot;IntrepidDeveloper.Aspire.Hosting.Railway.Storage&quot; Version=&quot;17.1.0&quot; /&gt;
+    &lt;PackageReference Include=&quot;Aspire.Hosting.AppHost&quot; Version=&quot;17.0.2&quot; /&gt;
+    &lt;PackageReference Include=&quot;Aspire.Hosting.Dotnet&quot; Version=&quot;17.0.2&quot; /&gt;
+    &lt;PackageReference Include=&quot;IntrepidDeveloper.Aspire.Hosting.Railway&quot; Version=&quot;17.1.1&quot; /&gt;
+    &lt;PackageReference Include=&quot;IntrepidDeveloper.Aspire.Hosting.Railway.PostgreSQL&quot; Version=&quot;17.1.1&quot; /&gt;
+    &lt;PackageReference Include=&quot;IntrepidDeveloper.Aspire.Hosting.Railway.Redis&quot; Version=&quot;17.1.1&quot; /&gt;
+    &lt;PackageReference Include=&quot;IntrepidDeveloper.Aspire.Hosting.Railway.Storage&quot; Version=&quot;17.1.1&quot; /&gt;
   &lt;/ItemGroup&gt;
 &lt;/Project&gt;
 </code></pre>
@@ -188,9 +188,9 @@ builder.Build().Run();
 <p>Bucket <code>RailwayBucketRegion</code> codes (<code>iad</code> / <code>sjc</code> / <code>ams</code> / <code>sin</code>) are not compute <code>RailwayRegion</code> ids. Unset buckets stay <code>iad</code>. EU AppHosts must set <code>ams</code>. Bucket region cannot be changed after create (drop + recreate). Official Postgres / Redis <code>Region</code> is applied after first-time template create via one <code>serviceInstanceUpdate</code> (<code>region</code> + <code>numReplicas</code> 1). Volume backups do not send a second region update. Apply does not create an image-less Railway service per bucket; credentials reach <code>WithReference</code> consumers as <code>ConnectionStrings__{name}</code> at deploy time. Offline leftovers from earlier previews can be deleted in the Railway dashboard — v1 does not adopt or destroy them automatically.</p>
 <p><code>AddContainerRegistry</code> is required for image deploy. Pass owner/repo as the third argument (<code>&lt;owner&gt;/&lt;repository&gt;</code>). The two-argument form has no owner/repo, so Aspire would push <code>ghcr.io/api</code> and GHCR rejects it. Railway has no image registry. Private GHCR (and similar) images also need <code>WithUsername</code> / <code>WithPassword</code> parameter references so Railway can pull them — that is a <strong>Pro plan</strong> feature. Bind the password parameter from <code>GITHUB_TOKEN</code> in CI; do not paste a PAT into chat or commit it. Username and password are resolved at <code>aspire deploy</code> only and never written to <code>railway-plan.json</code>. Missing credentials for a private image host fail the deploy. Aspire marks those APIs experimental (<code>ASPIRECOMPUTE003</code>); the playground AppHost suppresses that diagnostic so the sample still compiles with warnings-as-errors. Local <code>aspire run</code> still works without talking to Railway.</p>
 <p>In the API / consuming project, add the storage client plus the usual Aspire Npgsql and Redis clients:</p>
-<pre><code class="language-xml">&lt;PackageReference Include=&quot;IntrepidDeveloper.Aspire.Railway.Storage&quot; Version=&quot;17.1.0&quot; /&gt;
-&lt;PackageReference Include=&quot;Aspire.Npgsql&quot; Version=&quot;17.0.1&quot; /&gt;
-&lt;PackageReference Include=&quot;Aspire.StackExchange.Redis&quot; Version=&quot;17.0.1&quot; /&gt;
+<pre><code class="language-xml">&lt;PackageReference Include=&quot;IntrepidDeveloper.Aspire.Railway.Storage&quot; Version=&quot;17.1.1&quot; /&gt;
+&lt;PackageReference Include=&quot;Aspire.Npgsql&quot; Version=&quot;17.0.2&quot; /&gt;
+&lt;PackageReference Include=&quot;Aspire.StackExchange.Redis&quot; Version=&quot;17.0.2&quot; /&gt;
 </code></pre>
 <pre><code class="language-csharp">builder.AddNpgsqlDataSource(&quot;postgres&quot;);
 builder.AddRedisClient(&quot;redis&quot;);
