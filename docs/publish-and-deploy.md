@@ -1,6 +1,6 @@
 # Publish and deploy
 
-This integration uses Aspire 17.0.1 compute-environment + pipeline hooks (`IComputeEnvironmentResource`, `PipelineStepAnnotation`, `WellKnownPipelineSteps`). It does **not** use the obsolete `IDistributedApplicationPublisher` / `DeployingCallbackAnnotation` model.
+This integration uses Aspire 17.0.2 compute-environment + pipeline hooks (`IComputeEnvironmentResource`, `PipelineStepAnnotation`, `WellKnownPipelineSteps`). It does **not** use the obsolete `IDistributedApplicationPublisher` / `DeployingCallbackAnnotation` model.
 
 See [service sources and volumes](service-sources.md) for GitHub builds, Functions and persistent storage. For GitHub-backed Website builds and the two new database publishers, see [Railway Websites, MySQL and MongoDB](websites-and-databases.md).
 
@@ -151,7 +151,7 @@ Replica count is Aspire-core `WithReplicas` on a project. Implicit compute on `A
 
 Healthcheck path is Aspire-core `WithHttpHealthCheck("/health")`. Railway always probes until HTTP 200, so a non-200 Aspire `statusCode` is ignored. Custom `WithHealthCheck` keys that are not HTTP probes are not mapped.
 
-Railway-specific settings use `PublishAsRailwayService`. Aspire.Hosting 17.0.1 has no `WithCpu` / `WithMemory` / healthcheck-timeout / restart-policy / start-command / overlap / drain / cron / custom-domain annotation. `WithArgs` is not mapped. Custom hostnames need `WithExternalHttpEndpoints()`.
+Railway-specific settings use `PublishAsRailwayService`. Aspire.Hosting 17.0.2 has no `WithCpu` / `WithMemory` / healthcheck-timeout / restart-policy / start-command / overlap / drain / cron / custom-domain annotation. `WithArgs` is not mapped. Custom hostnames need `WithExternalHttpEndpoints()`.
 
 ```csharp
 builder.AddDotnetProject("api", "../Api/Api.csproj")

@@ -1,4 +1,4 @@
-# Dependabot for this parked Aspire 17.0.1 Railway hosting integration.
+# Dependabot for this parked Aspire 17.0.2 Railway hosting integration.
 # Aspire.* and Microsoft.Extensions.* are retargeted by hand with the package
 # Version / TFM; xunit stays on 2.x (the VSTest runner may still move).
 version: 2

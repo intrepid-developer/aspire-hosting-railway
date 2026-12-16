@@ -31,14 +31,14 @@ aspire --version
 dotnet --list-sdks
 ```
 
-Run `aspire doctor` to diagnose setup problems. To match [this repository’s CI](../.github/workflows/ci.yml) exactly, use the versioned installer for **17.0.1** in place of the stable command above.
+Run `aspire doctor` to diagnose setup problems. To match [this repository’s CI](../.github/workflows/ci.yml) exactly, use the versioned installer for **17.0.2** in place of the stable command above.
 
 ```bash
-curl -sSL https://aspire.dev/install.sh | bash -s -- --version 17.0.1
+curl -sSL https://aspire.dev/install.sh | bash -s -- --version 17.0.2
 ```
 
 ```powershell
-iex "& { $(irm https://aspire.dev/install.ps1) } -Version 17.0.1"
+iex "& { $(irm https://aspire.dev/install.ps1) } -Version 17.0.2"
 ```
 
 ## Get the sample
@@ -52,10 +52,10 @@ cd aspire-hosting-railway
 
 ## Install the package
 
-The sample already references the integration. **Skip this step for the sample.** To use your own Aspire 17.0.1 AppHost targeting .NET 10 or 11, run this command in its project directory.
+The sample already references the integration. **Skip this step for the sample.** To use your own Aspire 17.0.2 AppHost targeting .NET 10 or 11, run this command in its project directory.
 
 ```sh
-dotnet add package IntrepidDeveloper.Aspire.Hosting.Railway --version 17.1.0
+dotnet add package IntrepidDeveloper.Aspire.Hosting.Railway --version 17.1.1
 ```
 
 See [AppHost setup](getting-started.md) for project files, registry settings and credentials.

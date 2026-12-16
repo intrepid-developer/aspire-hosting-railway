@@ -6,7 +6,7 @@ on:
       version:
         description: Package version to publish to GitHub Packages and nuget.org
         required: false
-        default: "17.1.0"
+        default: "17.1.1"
         type: string
   push:
     tags:
@@ -39,7 +39,7 @@ jobs:
       - name: Install Aspire CLI
         run: |
           curl -sSL https://aspire.dev/install.sh -o /tmp/aspire-install.sh
-          bash /tmp/aspire-install.sh --version 17.0.1
+          bash /tmp/aspire-install.sh --version 17.0.2
           echo "$HOME/.aspire/bin" >> "$GITHUB_PATH"
 
       - name: Resolve version
